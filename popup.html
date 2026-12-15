@@ -15,11 +15,11 @@
         --text: #0f172a;
         --muted: #475569;
         --surface: #f1f5f9;
-        --border: #cbd5e1;
+        --border: #e2e8f0;
 
         --on-accent: #ffffff;
-        --read: #15803d;
-        --read-hover: #166534;
+        --read: #4f46e5;
+        --read-hover: #4338ca;
         --pause: #b45309;
         --pause-hover: #92400e;
         --stop: #b91c1c;
@@ -28,41 +28,46 @@
         --disabled-bg: #e2e8f0;
         --disabled-text: #475569;
 
-        --status-reading-bg: #dcfce7;
-        --status-reading-text: #14532d;
+        --status-reading-bg: #e0e7ff;
+        --status-reading-text: #312e81;
         --status-paused-bg: #ffedd5;
         --status-paused-text: #7c2d12;
         --status-stopped-bg: #fee2e2;
         --status-stopped-text: #7f1d1d;
 
-        --hint-bg: #eff6ff;
-        --hint-text: #1e3a8a;
+        --hint-bg: #eef2ff;
+        --hint-text: #312e81;
         --warning-bg: #fff7ed;
         --warning-text: #7c2d12;
+
+        --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.05);
+        --radius: 12px;
       }
 
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #0b1220;
+          --bg: #0f172a;
           --text: #e2e8f0;
-          --muted: #a3b1c6;
+          --muted: #94a3b8;
           --surface: #1e293b;
           --border: #334155;
 
           --disabled-bg: #1e293b;
           --disabled-text: #94a3b8;
 
-          --status-reading-bg: #052e16;
-          --status-reading-text: #86efac;
+          --status-reading-bg: #1e1b4b;
+          --status-reading-text: #c7d2fe;
           --status-paused-bg: #431407;
           --status-paused-text: #fdba74;
           --status-stopped-bg: #450a0a;
           --status-stopped-text: #fca5a5;
 
-          --hint-bg: #172554;
-          --hint-text: #bfdbfe;
+          --hint-bg: #1e1b4b;
+          --hint-text: #c7d2fe;
           --warning-bg: #431407;
           --warning-text: #fed7aa;
+
+          --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.3);
         }
       }
 
@@ -71,49 +76,159 @@
       }
 
       body {
-        width: 360px;
+        width: 368px;
         margin: 0;
-        padding: 16px;
+        padding: 14px;
         background-color: var(--bg);
         color: var(--text);
         font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
         font-size: 14px;
-        line-height: 1.5;
+        line-height: 1.45;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .logo {
+        flex: 0 0 auto;
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #6366f1, #4338ca);
+        position: relative;
+      }
+
+      .logo::after {
+        content: "";
+        position: absolute;
+        left: 12px;
+        top: 9px;
+        width: 0;
+        height: 0;
+        border-top: 7px solid transparent;
+        border-bottom: 7px solid transparent;
+        border-left: 9px solid #ffffff;
       }
 
       h1 {
-        margin: 0 0 2px;
-        font-size: 17px;
-        line-height: 1.3;
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.25;
       }
 
       .subtitle {
-        margin: 0 0 14px;
+        margin: 1px 0 0;
         color: var(--muted);
-        font-size: 12.5px;
+        font-size: 12px;
       }
 
-      .controls {
+      .card {
+        margin-bottom: 10px;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background-color: var(--bg);
+        box-shadow: var(--shadow);
+      }
+
+      .now-head {
         display: flex;
+        align-items: center;
+        justify-content: space-between;
         gap: 8px;
+        min-height: 26px;
+      }
+
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+
+      .status::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background-color: currentColor;
+      }
+
+      .status:empty {
+        display: none;
+      }
+
+      .status.ready {
+        background-color: var(--surface);
+        color: var(--text);
+      }
+
+      .status.reading {
+        background-color: var(--status-reading-bg);
+        color: var(--status-reading-text);
+      }
+
+      .status.reading::before {
+        animation: pulse 1.2s ease-in-out infinite;
+      }
+
+      .status.paused {
+        background-color: var(--status-paused-bg);
+        color: var(--status-paused-text);
+      }
+
+      .status.stopped {
+        background-color: var(--status-stopped-bg);
+        color: var(--status-stopped-text);
+      }
+
+      @keyframes pulse {
+        50% {
+          opacity: 0.25;
+        }
+      }
+
+      .time-left {
+        color: var(--muted);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .transport {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr 1fr;
+        gap: 8px;
+        margin-top: 10px;
       }
 
       button {
-        flex: 1;
-        min-height: 44px;
-        padding: 8px 6px;
+        min-height: 40px;
+        padding: 6px 8px;
         border: 1px solid transparent;
-        border-radius: 8px;
+        border-radius: 9px;
         color: var(--on-accent);
         font-family: inherit;
-        font-size: 15px;
+        font-size: 14px;
         font-weight: 600;
-        letter-spacing: 0.01em;
         cursor: pointer;
+        transition:
+          background-color 150ms ease,
+          transform 80ms ease;
+      }
+
+      button:active:not(:disabled) {
+        transform: scale(0.97);
       }
 
       button:focus-visible {
-        outline: 3px solid var(--text);
+        outline: 3px solid var(--read);
         outline-offset: 2px;
       }
 
@@ -148,60 +263,161 @@
         cursor: not-allowed;
       }
 
-      .status {
-        margin-top: 12px;
-        padding: 8px 10px;
-        border-radius: 6px;
-        font-size: 13.5px;
+      .progress {
+        height: 6px;
+        margin-top: 10px;
+        border-radius: 3px;
+        background-color: var(--surface);
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        width: 0;
+        height: 100%;
+        background: linear-gradient(90deg, #818cf8, #4f46e5);
+        transition: width 400ms ease;
+      }
+
+      .time-left-row {
+        margin-top: 4px;
+      }
+
+      .nav {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+        gap: 6px;
+        margin-top: 10px;
+      }
+
+      .nav button,
+      .secondary,
+      .site-buttons button,
+      .presets button,
+      .row button {
+        min-height: 34px;
+        padding: 4px 6px;
+        border-color: var(--border);
+        background-color: var(--surface);
+        color: var(--text);
+        font-size: 12.5px;
         font-weight: 600;
-        text-align: center;
       }
 
-      .status:empty {
-        display: none;
+      .nav button:hover:not(:disabled),
+      .secondary:hover:not(:disabled),
+      .site-buttons button:hover:not(:disabled),
+      .presets button:hover:not(:disabled),
+      .row button:hover:not(:disabled) {
+        background-color: var(--border);
       }
 
-      .status.reading {
-        background-color: var(--status-reading-bg);
-        color: var(--status-reading-text);
+      .speed {
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 5px;
       }
 
-      .status.paused {
-        background-color: var(--status-paused-bg);
-        color: var(--status-paused-text);
+      .speed .chip {
+        min-height: 32px;
+        padding: 3px 2px;
+        border-color: var(--border);
+        background-color: var(--surface);
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 600;
       }
 
-      .status.stopped {
-        background-color: var(--status-stopped-bg);
-        color: var(--status-stopped-text);
+      .speed .chip:hover:not(:disabled) {
+        background-color: var(--border);
+      }
+
+      .speed .chip[aria-pressed="true"] {
+        border-color: var(--read);
+        background-color: var(--read);
+        color: var(--on-accent);
+      }
+
+      .nav-label {
+        margin-top: 10px;
+        margin-bottom: 0;
+        color: var(--muted);
+        font-size: 11.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
       }
 
       .hint {
         margin-top: 10px;
-        padding: 10px 12px;
-        border-radius: 6px;
+        padding: 9px 11px;
+        border-radius: 9px;
         background-color: var(--hint-bg);
         color: var(--hint-text);
-        font-size: 13px;
+        font-size: 12.5px;
       }
 
       .warning {
-        margin-top: 10px;
-        padding: 10px 12px;
-        border-radius: 6px;
+        margin-top: 8px;
+        padding: 9px 11px;
+        border-radius: 9px;
         background-color: var(--warning-bg);
         color: var(--warning-text);
-        font-size: 13px;
+        font-size: 12.5px;
       }
 
       .hidden {
+        display: none !important;
+      }
+
+      /* Collapsible groups: each group is one <details>. */
+      details.group {
+        margin-bottom: 10px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background-color: var(--bg);
+        box-shadow: var(--shadow);
+      }
+
+      details.group > summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 40px;
+        padding: 0 12px;
+        cursor: pointer;
+        font-weight: 600;
+        list-style: none;
+        border-radius: var(--radius);
+      }
+
+      details.group > summary::-webkit-details-marker {
         display: none;
       }
 
-      .settings {
-        margin-top: 16px;
-        padding-top: 14px;
-        border-top: 1px solid var(--border);
+      details.group > summary::after {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-right: 2px solid var(--muted);
+        border-bottom: 2px solid var(--muted);
+        transform: rotate(45deg);
+        transition: transform 150ms ease;
+      }
+
+      details.group[open] > summary::after {
+        transform: rotate(-135deg);
+      }
+
+      details.group[open] > summary {
+        border-bottom: 1px solid var(--border);
+        border-radius: var(--radius) var(--radius) 0 0;
+      }
+
+      .group-body {
+        padding: 12px;
       }
 
       label,
@@ -220,48 +436,103 @@
 
       select {
         width: 100%;
-        min-height: 38px;
-        margin-bottom: 14px;
+        min-height: 36px;
+        margin-bottom: 12px;
         padding: 6px 8px;
         border: 1px solid var(--border);
-        border-radius: 6px;
+        border-radius: 8px;
         background-color: var(--bg);
         color: var(--text);
         font-family: inherit;
-        font-size: 14px;
+        font-size: 13.5px;
       }
 
       input[type="range"] {
         width: 100%;
-        margin: 4px 0 14px;
+        margin: 2px 0 12px;
         accent-color: var(--read);
       }
 
       .presets {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 6px;
+      }
+
+      .row {
+        display: flex;
+        gap: 6px;
+        align-items: stretch;
+      }
+
+      .row select {
+        flex: 1;
+      }
+
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--text);
+      }
+
+      .check input {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        accent-color: var(--read);
+      }
+
+      .site-buttons {
         display: flex;
         gap: 6px;
       }
 
-      .presets button {
-        min-height: 32px;
-        padding: 4px 6px;
-        border-color: var(--border);
-        background-color: var(--surface);
-        color: var(--text);
-        font-size: 12.5px;
-        font-weight: 600;
+      .site-buttons select {
+        margin-bottom: 0;
       }
 
-      .presets button:hover:not(:disabled) {
-        background-color: var(--border);
+      .site-buttons button {
+        flex: 1;
+      }
+
+      .site-note {
+        margin-bottom: 8px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      #continueBtn {
+        width: 100%;
+        min-height: 36px;
+        margin-top: 10px;
+        background-color: var(--hint-bg);
+        color: var(--hint-text);
+        font-size: 13px;
+      }
+
+      #pdfBtn {
+        width: 100%;
+        min-height: 36px;
+        margin-top: 8px;
+        background-color: var(--surface);
+        color: var(--text);
+        border-color: var(--border);
+        font-size: 13px;
+      }
+
+      #resetSiteBtn {
+        color: var(--text);
       }
 
       footer {
-        margin-top: 16px;
-        padding-top: 12px;
-        border-top: 1px solid var(--border);
+        margin-top: 12px;
+        padding: 10px 2px 0;
         color: var(--muted);
-        font-size: 12px;
+        font-size: 11.5px;
       }
 
       kbd {
@@ -271,48 +542,246 @@
         background-color: var(--surface);
         color: var(--text);
         font-family: inherit;
-        font-size: 11.5px;
+        font-size: 11px;
+      }
+
+      .options-link {
+        display: inline-block;
+        margin-top: 6px;
+        color: var(--read);
+        font-weight: 600;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
       }
     </style>
   </head>
   <body>
-    <h1>Read Aloud</h1>
-    <p class="subtitle">Select text on a page (or open an article), then press Read.</p>
-
-    <div class="controls">
-      <button id="readBtn" type="button" title="Read the selected text aloud">Read</button>
-      <button id="pauseBtn" type="button" title="Pause or resume reading" disabled>Pause</button>
-      <button id="stopBtn" type="button" title="Stop reading" disabled>Stop</button>
-    </div>
-
-    <div id="status" class="status" role="status" aria-live="polite"></div>
-    <div id="hint" class="hint hidden" role="alert"></div>
-
-    <div class="settings">
-      <label for="voice">Voice</label>
-      <select id="voice" title="Pick the voice used for reading"></select>
-      <div id="voiceWarning" class="warning hidden" role="status"></div>
-
-      <label for="rate">Speed: <span class="value" id="rateValue">0.85</span></label>
-      <input type="range" id="rate" min="0.5" max="2" step="0.05" value="0.85" />
-
-      <label for="pitch">Pitch: <span class="value" id="pitchValue">1</span></label>
-      <input type="range" id="pitch" min="0.5" max="2" step="0.05" value="1" />
-
-      <span class="field-label">Presets</span>
-      <div class="presets">
-        <button id="presetSlow" type="button">Slow</button>
-        <button id="presetNormal" type="button">Normal</button>
-        <button id="presetFast" type="button">Fast</button>
+    <header class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <h1 data-i18n="app_name">Read Aloud</h1>
+        <p class="subtitle" data-i18n="subtitle">
+          Select text on a page (or open an article), then press Read.
+        </p>
       </div>
-    </div>
+    </header>
+
+    <section class="card" aria-label="Playback">
+      <div class="now-head">
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+        <div id="timeLeft" class="time-left hidden"></div>
+      </div>
+
+      <div class="transport">
+        <button id="readBtn" type="button" data-i18n="read" title="Read the selected text aloud">
+          Read
+        </button>
+        <button
+          id="pauseBtn"
+          type="button"
+          data-i18n="pause"
+          title="Pause or resume reading"
+          disabled
+        >
+          Pause
+        </button>
+        <button id="stopBtn" type="button" data-i18n="stop" title="Stop reading" disabled>
+          Stop
+        </button>
+      </div>
+
+      <div id="progress" class="progress hidden" role="progressbar" aria-label="Reading progress">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+
+      <div class="nav-label" data-i18n="speed_label">Speed</div>
+      <fieldset class="speed" aria-label="Reading speed">
+        <button id="speed075" type="button" class="chip" aria-pressed="false">0.75×</button>
+        <button id="speed100" type="button" class="chip" aria-pressed="false">1×</button>
+        <button id="speed125" type="button" class="chip" aria-pressed="false">1.25×</button>
+        <button id="speed150" type="button" class="chip" aria-pressed="false">1.5×</button>
+        <button id="speed175" type="button" class="chip" aria-pressed="false">1.75×</button>
+        <button id="speed200" type="button" class="chip" aria-pressed="false">2×</button>
+      </fieldset>
+
+      <div class="nav-label" data-i18n="section_move">Move</div>
+      <div class="nav">
+        <button
+          id="skipPrevParagraph"
+          type="button"
+          data-i18n-title="skip_prev_paragraph"
+          title="Previous paragraph"
+          disabled
+        >
+          « Para
+        </button>
+        <button
+          id="skipPrevSentence"
+          type="button"
+          data-i18n-title="skip_prev_sentence"
+          title="Previous sentence"
+          disabled
+        >
+          ‹ Sentence
+        </button>
+        <button
+          id="skipNextSentence"
+          type="button"
+          data-i18n-title="skip_next_sentence"
+          title="Next sentence"
+          disabled
+        >
+          Sentence ›
+        </button>
+        <button
+          id="skipNextParagraph"
+          type="button"
+          data-i18n-title="skip_next_paragraph"
+          title="Next paragraph"
+          disabled
+        >
+          Para »
+        </button>
+      </div>
+
+      <button id="continueBtn" type="button" class="hidden"></button>
+      <div id="hint" class="hint hidden" role="alert"></div>
+    </section>
+
+    <details class="group" open>
+      <summary data-i18n="section_voice">Voice and speed</summary>
+      <div class="group-body">
+        <label for="voice" data-i18n="voice_label">Voice</label>
+        <div class="row">
+          <select id="voice" title="Pick the voice used for reading"></select>
+          <button id="previewBtn" type="button" class="secondary" data-i18n="preview">
+            Preview
+          </button>
+        </div>
+        <div id="voiceWarning" class="warning hidden" role="status"></div>
+
+        <label for="rate"
+          ><span data-i18n="speed_label">Speed</span>:
+          <span class="value" id="rateValue">1</span></label
+        >
+        <input type="range" id="rate" min="0.5" max="2" step="0.05" value="1" />
+
+        <label for="pitch"
+          ><span data-i18n="pitch_label">Pitch</span>:
+          <span class="value" id="pitchValue">1</span></label
+        >
+        <input type="range" id="pitch" min="0.5" max="2" step="0.05" value="1" />
+
+        <span class="field-label" data-i18n="presets">Presets</span>
+        <div class="presets">
+          <button id="presetSlow" type="button" data-i18n="preset_slow">Slow</button>
+          <button id="presetNormal" type="button" data-i18n="preset_normal">Normal</button>
+          <button id="presetFast" type="button" data-i18n="preset_fast">Fast</button>
+        </div>
+      </div>
+    </details>
+
+    <details class="group">
+      <summary data-i18n="reading_options">Reading options</summary>
+      <div class="group-body">
+        <label class="check"
+          ><input type="checkbox" id="readerMode" />
+          <span data-i18n="reader_mode">Skip menus, ads and comments in articles</span></label
+        >
+        <label class="check"
+          ><input type="checkbox" id="miniPlayer" />
+          <span data-i18n="mini_player_option">Show the mini player</span></label
+        >
+
+        <label for="highlight" data-i18n="highlight_style">Highlight style</label>
+        <select id="highlight">
+          <option value="box" data-i18n="highlight_box">Box</option>
+          <option value="underline" data-i18n="highlight_underline">Underline</option>
+          <option value="contrast" data-i18n="highlight_contrast">High contrast</option>
+          <option value="off" data-i18n="highlight_off">No highlight</option>
+        </select>
+
+        <label for="sleep" data-i18n="sleep_timer">Sleep timer</label>
+        <select id="sleep">
+          <option value="0" data-i18n="sleep_off">Off</option>
+          <option value="15" data-i18n="sleep_15">15 minutes</option>
+          <option value="30" data-i18n="sleep_30">30 minutes</option>
+          <option value="60" data-i18n="sleep_60">60 minutes</option>
+        </select>
+      </div>
+    </details>
+
+    <details class="group">
+      <summary data-i18n="section_files">Queue and files</summary>
+      <div class="group-body">
+        <span class="field-label" data-i18n="queue_add">Add page to queue</span>
+        <div class="site-buttons">
+          <button id="queueAddBtn" type="button" data-i18n="queue_add">Add page to queue</button>
+          <button id="queueOpenBtn" type="button" data-i18n="queue_open">Open queue reader</button>
+        </div>
+        <div id="queueCount" class="site-note" aria-live="polite"></div>
+        <button id="pdfBtn" type="button" class="hidden" data-i18n="pdf_open">Read this PDF</button>
+
+        <span class="field-label" data-i18n="export_transcript">Export transcript</span>
+        <div class="site-buttons">
+          <select id="exportFormat" aria-label="Transcript format">
+            <option value="markdown" data-i18n="export_format_md">Markdown (.md)</option>
+            <option value="text" data-i18n="export_format_txt">Plain text (.txt)</option>
+          </select>
+          <button id="exportTextBtn" type="button" data-i18n="export_transcript">
+            Export transcript
+          </button>
+        </div>
+      </div>
+    </details>
+
+    <details class="group">
+      <summary data-i18n="site_label">This site</summary>
+      <div class="group-body">
+        <div id="siteNote" class="site-note hidden" data-i18n="site_saved_note">
+          Using settings saved for this site.
+        </div>
+        <div class="site-buttons">
+          <button id="saveSiteBtn" type="button" data-i18n="site_save">Save for this site</button>
+          <button id="resetSiteBtn" type="button" data-i18n="site_reset">
+            Reset for this site
+          </button>
+        </div>
+      </div>
+    </details>
 
     <footer>
-      Reading pauses automatically when you switch tabs.<br />
-      Open this popup with <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>.
+      <span data-i18n="footer_pauses">Reading pauses automatically when you switch tabs.</span>
+      <br />
+      <span data-i18n="footer_shortcuts"
+        >Shortcuts: <kbd>Alt+Shift+R</kbd> opens this popup, <kbd>Alt+Shift+Y</kbd> reads the
+        selection, <kbd>Alt+Shift+P</kbd> pauses or resumes, <kbd>Alt+Shift+S</kbd> stops.</span
+      >
+      <br />
+      <span data-i18n="footer_menu"
+        >Right-click a page for more: read the page, add it to the queue, and more.</span
+      >
+      <br />
+      <span>
+        Made by
+        <a href="https://rajatmalik.dev" target="_blank" rel="noopener noreferrer">Rajat Malik</a>
+      </span>
+      <br />
+      <a id="optionsLink" class="options-link" href="options.html" data-i18n="options_link"
+        >More settings</a
+      >
     </footer>
 
     <script src="lib/core.js"></script>
+    <script src="lib/tab-reader.js"></script>
+    <script src="lib/i18n.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

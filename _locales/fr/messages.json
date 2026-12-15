@@ -1,0 +1,437 @@
+{
+  "app_name": {
+    "message": "Lecture à voix haute"
+  },
+  "subtitle": {
+    "message": "Sélectionnez du texte sur une page (ou ouvrez un article), puis appuyez sur Lire."
+  },
+  "read": {
+    "message": "Lire"
+  },
+  "pause": {
+    "message": "Pause"
+  },
+  "resume": {
+    "message": "Reprendre"
+  },
+  "stop": {
+    "message": "Arrêter"
+  },
+  "skip_prev_sentence": {
+    "message": "Phrase précédente"
+  },
+  "skip_next_sentence": {
+    "message": "Phrase suivante"
+  },
+  "skip_prev_paragraph": {
+    "message": "Paragraphe précédent"
+  },
+  "skip_next_paragraph": {
+    "message": "Paragraphe suivant"
+  },
+  "continue_from": {
+    "message": "Reprendre à {percent} %"
+  },
+  "status_reading": {
+    "message": "Lecture en cours..."
+  },
+  "status_paused": {
+    "message": "En pause"
+  },
+  "status_stopped": {
+    "message": "Arrêtée"
+  },
+  "time_left": {
+    "message": "Environ {minutes} min restantes"
+  },
+  "voice_label": {
+    "message": "Voix"
+  },
+  "voice_default": {
+    "message": "Voix par défaut du navigateur"
+  },
+  "voice_online_warning": {
+    "message": "Cette voix est en ligne : la mise en surbrillance des mots ne fonctionnera pas et les longs textes peuvent s'arrêter plus tôt. Une voix sans « (online) » est recommandée."
+  },
+  "preview": {
+    "message": "Écouter"
+  },
+  "preview_text": {
+    "message": "Voici le son de cette voix."
+  },
+  "speed_label": {
+    "message": "Vitesse"
+  },
+  "pitch_label": {
+    "message": "Hauteur"
+  },
+  "presets": {
+    "message": "Préréglages"
+  },
+  "preset_slow": {
+    "message": "Lent"
+  },
+  "preset_normal": {
+    "message": "Normal"
+  },
+  "preset_fast": {
+    "message": "Rapide"
+  },
+  "reading_options": {
+    "message": "Options de lecture"
+  },
+  "reader_mode": {
+    "message": "Ignorer les menus, publicités et commentaires des articles"
+  },
+  "highlight_style": {
+    "message": "Style de surbrillance"
+  },
+  "highlight_box": {
+    "message": "Encadré"
+  },
+  "highlight_underline": {
+    "message": "Soulignement"
+  },
+  "highlight_contrast": {
+    "message": "Contraste élevé"
+  },
+  "highlight_off": {
+    "message": "Aucune surbrillance"
+  },
+  "mini_player_option": {
+    "message": "Afficher le mini-lecteur"
+  },
+  "sleep_timer": {
+    "message": "Minuterie"
+  },
+  "sleep_off": {
+    "message": "Désactivée"
+  },
+  "sleep_15": {
+    "message": "15 minutes"
+  },
+  "sleep_30": {
+    "message": "30 minutes"
+  },
+  "sleep_60": {
+    "message": "60 minutes"
+  },
+  "site_label": {
+    "message": "Ce site"
+  },
+  "site_save": {
+    "message": "Enregistrer pour ce site"
+  },
+  "site_reset": {
+    "message": "Réinitialiser pour ce site"
+  },
+  "site_saved_note": {
+    "message": "Réglages enregistrés pour ce site utilisés."
+  },
+  "options_link": {
+    "message": "Plus de réglages"
+  },
+  "footer_pauses": {
+    "message": "La lecture se met en pause quand vous changez d'onglet."
+  },
+  "footer_shortcuts": {
+    "message": "Raccourcis : Alt+Maj+R ouvre ce panneau, Alt+Maj+Y lit la sélection, Alt+Maj+P met en pause ou reprend, Alt+Maj+S arrête."
+  },
+  "no_active_tab": {
+    "message": "Aucun onglet actif trouvé."
+  },
+  "voice_switched": {
+    "message": "Lecture de cette page en {language} avec {voice}."
+  },
+  "menu_read_selection": {
+    "message": "Lire la sélection à voix haute"
+  },
+  "about_title": {
+    "message": "À propos du développeur"
+  },
+  "about_work": {
+    "message": "Quelques-uns de ses projets :"
+  },
+  "status_ready": {
+    "message": "Prêt"
+  },
+  "section_voice": {
+    "message": "Voix et vitesse"
+  },
+  "section_files": {
+    "message": "File d'attente et fichiers"
+  },
+  "section_move": {
+    "message": "Se déplacer"
+  },
+  "footer_menu": {
+    "message": "Faites un clic droit sur une page pour plus d'options : lire la page, l'ajouter à la file, et plus."
+  },
+  "menu_read_page": {
+    "message": "Lire cette page à voix haute"
+  },
+  "menu_toggle": {
+    "message": "Mettre en pause ou reprendre la lecture"
+  },
+  "menu_stop": {
+    "message": "Arrêter la lecture"
+  },
+  "menu_queue": {
+    "message": "Ajouter cette page à la file de lecture"
+  },
+  "nothing_reading": {
+    "message": "Rien n'est lu pour le moment."
+  },
+  "select_text_first": {
+    "message": "Sélectionnez d'abord du texte sur la page."
+  },
+  "mini_player_label": {
+    "message": "Lecteur Lecture à voix haute"
+  },
+  "mini_pause": {
+    "message": "Pause"
+  },
+  "mini_previous": {
+    "message": "Phrase précédente"
+  },
+  "mini_next": {
+    "message": "Phrase suivante"
+  },
+  "mini_stop": {
+    "message": "Arrêter"
+  },
+  "mini_close": {
+    "message": "Fermer le lecteur"
+  },
+  "mini_time_left": {
+    "message": "environ {minutes} min restantes"
+  },
+  "options_title": {
+    "message": "Réglages de Lecture à voix haute"
+  },
+  "options_defaults": {
+    "message": "Réglages par défaut"
+  },
+  "options_voice_languages": {
+    "message": "Voix pour chaque langue"
+  },
+  "options_language_code": {
+    "message": "Code de langue, par exemple fr"
+  },
+  "options_add": {
+    "message": "Ajouter"
+  },
+  "options_remove": {
+    "message": "Supprimer"
+  },
+  "options_none": {
+    "message": "Aucun pour l'instant."
+  },
+  "options_sites": {
+    "message": "Sites avec leurs propres réglages"
+  },
+  "options_clear_sites": {
+    "message": "Supprimer les réglages de tous les sites"
+  },
+  "options_confirm_clear": {
+    "message": "Supprimer les réglages enregistrés pour tous les sites ?"
+  },
+  "options_export": {
+    "message": "Exporter les réglages"
+  },
+  "options_import": {
+    "message": "Importer les réglages"
+  },
+  "options_saved": {
+    "message": "Enregistré."
+  },
+  "options_imported": {
+    "message": "Réglages importés."
+  },
+  "options_import_failed": {
+    "message": "Ce fichier n'a pas pu être importé."
+  },
+  "extension_name": {
+    "message": "Lecture à voix haute avec surbrillance"
+  },
+  "extension_description": {
+    "message": "Lisez à voix haute une page ou une sélection, avec surbrillance mot à mot. Se met en pause quand vous changez d'onglet et fonctionne hors ligne."
+  },
+  "cmd_open_popup": {
+    "message": "Ouvrir le panneau Lecture à voix haute"
+  },
+  "cmd_read_selection": {
+    "message": "Lire le texte sélectionné à voix haute"
+  },
+  "cmd_toggle_pause": {
+    "message": "Mettre en pause ou reprendre la lecture"
+  },
+  "cmd_stop_reading": {
+    "message": "Arrêter la lecture"
+  },
+  "cmd_speed_up": {
+    "message": "Lire plus vite"
+  },
+  "cmd_speed_down": {
+    "message": "Lire plus lentement"
+  },
+  "preview_failed": {
+    "message": "Cette voix ne peut pas être lue ici."
+  },
+  "reader_title": {
+    "message": "Lecteur Lecture à voix haute"
+  },
+  "reader_queue_title": {
+    "message": "File d’attente"
+  },
+  "reader_queue_empty": {
+    "message": "La file est vide. Ajoutez des pages depuis le panneau."
+  },
+  "reader_start": {
+    "message": "Démarrer"
+  },
+  "reader_next": {
+    "message": "Élément suivant"
+  },
+  "reader_export_title": {
+    "message": "Exporter"
+  },
+  "reader_export_transcript": {
+    "message": "Exporter la transcription"
+  },
+  "reader_export_audio": {
+    "message": "Exporter l’audio"
+  },
+  "reader_audio_note": {
+    "message": "L’export audio nécessite une voix en ligne (voir les réglages). Les voix locales ne peuvent pas être enregistrées en audio."
+  },
+  "reader_speech_error": {
+    "message": "Lecture arrêtée : {error}"
+  },
+  "reader_online_unreachable": {
+    "message": "La voix en ligne est injoignable."
+  },
+  "reader_audio_error": {
+    "message": "L’audio de la voix en ligne ne peut pas être lu."
+  },
+  "reader_loading": {
+    "message": "Chargement..."
+  },
+  "reader_open_error": {
+    "message": "Impossible d’ouvrir cette page : {error}"
+  },
+  "reader_no_text": {
+    "message": "Aucun texte trouvé sur cette page."
+  },
+  "reader_done": {
+    "message": "Terminé."
+  },
+  "reader_progress": {
+    "message": "Lecture de {title} : {percent} %"
+  },
+  "reader_stopped": {
+    "message": "Arrêtée."
+  },
+  "reader_transcript_saved": {
+    "message": "Transcription enregistrée."
+  },
+  "reader_audio_progress": {
+    "message": "Préparation de l’audio, partie {part} sur {total}..."
+  },
+  "reader_audio_mp3_only": {
+    "message": "L’export audio fonctionne avec les serveurs qui envoient du MP3."
+  },
+  "reader_audio_saved": {
+    "message": "Audio enregistré."
+  },
+  "reader_queue_note": {
+    "message": "Lecture de la file, page après page."
+  },
+  "reader_no_source": {
+    "message": "Rien à lire. Ouvrez cette page depuis le panneau."
+  },
+  "reader_ready": {
+    "message": "Appuyez sur Démarrer pour commencer."
+  },
+  "export_format_md": {
+    "message": "Markdown (.md)"
+  },
+  "export_format_txt": {
+    "message": "Texte brut (.txt)"
+  },
+  "queue_add": {
+    "message": "Ajouter la page à la file"
+  },
+  "queue_open": {
+    "message": "Ouvrir le lecteur de la file"
+  },
+  "queue_count": {
+    "message": "{count} dans la file"
+  },
+  "queue_added": {
+    "message": "Ajoutée à la file."
+  },
+  "queue_exists": {
+    "message": "Cette page est déjà dans la file."
+  },
+  "pdf_open": {
+    "message": "Lire ce PDF"
+  },
+  "export_transcript": {
+    "message": "Exporter la transcription"
+  },
+  "popup_transcript_saved": {
+    "message": "Transcription enregistrée."
+  },
+  "popup_no_text": {
+    "message": "Sélectionnez d’abord du texte, ou ouvrez un article."
+  },
+  "online_title": {
+    "message": "Voix en ligne (facultatif)"
+  },
+  "online_text": {
+    "message": "Désactivé par défaut. Quand il est activé, le texte de la partie lue est envoyé au serveur de voix indiqué ci-dessous, et l’audio revient. Rien n’est envoyé ailleurs."
+  },
+  "online_provider_label": {
+    "message": "Source de la voix"
+  },
+  "online_provider_browser": {
+    "message": "Cet ordinateur (voix du navigateur, rien n’est envoyé)"
+  },
+  "online_provider_online": {
+    "message": "Serveur de voix en ligne (le texte lui est envoyé)"
+  },
+  "online_endpoint": {
+    "message": "Adresse du serveur de voix (https)"
+  },
+  "online_voice": {
+    "message": "Nom de la voix sur le serveur"
+  },
+  "online_key": {
+    "message": "Clé API (facultative, stockée sur cet ordinateur uniquement)"
+  },
+  "online_consent": {
+    "message": "Je comprends que le texte lu sera envoyé à ce serveur."
+  },
+  "online_save": {
+    "message": "Enregistrer et autoriser ce serveur"
+  },
+  "online_turn_off": {
+    "message": "Désactiver et oublier le serveur"
+  },
+  "online_needs_consent": {
+    "message": "Cochez la case pour confirmer que le texte sera envoyé au serveur."
+  },
+  "online_needs_https": {
+    "message": "L’adresse du serveur doit commencer par https://"
+  },
+  "online_permission_denied": {
+    "message": "Le serveur n’a pas été autorisé. Les voix en ligne restent désactivées."
+  },
+  "online_saved": {
+    "message": "Enregistré. La voix en ligne est activée."
+  },
+  "online_off_done": {
+    "message": "La voix en ligne est désactivée et le serveur oublié."
+  }
+}

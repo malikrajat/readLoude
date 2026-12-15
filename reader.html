@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Read Aloud reader</title>
+    <style>
+      /* Colour pairs are checked by `npm run check` (scripts/verify.js). */
+      :root {
+        color-scheme: light dark;
+        --bg: #ffffff;
+        --text: #0f172a;
+        --muted: #475569;
+        --surface: #f1f5f9;
+        --border: #cbd5e1;
+        --accent: #15803d;
+        --accent-text: #ffffff;
+        --danger: #b91c1c;
+        --danger-text: #ffffff;
+        --ok-bg: #dcfce7;
+        --ok-text: #14532d;
+        --error-bg: #fee2e2;
+        --error-text: #7f1d1d;
+        --current: #dbeafe;
+        --current-text: #1e3a8a;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1220;
+          --text: #e2e8f0;
+          --muted: #a3b1c6;
+          --surface: #1e293b;
+          --border: #334155;
+          --ok-bg: #052e16;
+          --ok-text: #86efac;
+          --error-bg: #450a0a;
+          --error-text: #fca5a5;
+          --current: #172554;
+          --current-text: #bfdbfe;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 28px 24px 56px;
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        font-size: 15px;
+        line-height: 1.5;
+      }
+
+      h1 {
+        margin: 0 0 6px;
+        font-size: 24px;
+      }
+
+      h2 {
+        margin: 26px 0 8px;
+        font-size: 17px;
+      }
+
+      .note {
+        margin: 0 0 12px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      button {
+        min-height: 40px;
+        padding: 6px 14px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background-color: var(--surface);
+        color: var(--text);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      button.primary {
+        border-color: var(--accent);
+        background-color: var(--accent);
+        color: var(--accent-text);
+      }
+
+      button.danger {
+        border-color: var(--danger);
+        background-color: var(--danger);
+        color: var(--danger-text);
+      }
+
+      button:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 3px solid var(--text);
+        outline-offset: 2px;
+      }
+
+      select,
+      input[type="range"] {
+        font: inherit;
+      }
+
+      select {
+        min-height: 40px;
+        padding: 6px 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background-color: var(--bg);
+        color: var(--text);
+      }
+
+      .status {
+        margin-top: 16px;
+        padding: 10px 12px;
+        border-radius: 6px;
+        background-color: var(--surface);
+        font-weight: 600;
+      }
+
+      .status.ok {
+        background-color: var(--ok-bg);
+        color: var(--ok-text);
+      }
+
+      .status.error {
+        background-color: var(--error-bg);
+        color: var(--error-text);
+      }
+
+      .status:empty {
+        display: none;
+      }
+
+      .list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .list li {
+        padding: 8px 10px;
+        margin-bottom: 6px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow-wrap: anywhere;
+      }
+
+      .list li.current {
+        background-color: var(--current);
+        color: var(--current-text);
+      }
+
+      .list .url {
+        color: var(--muted);
+        font-size: 12.5px;
+      }
+
+      .empty {
+        color: var(--muted);
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      label.inline {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+      }
+
+      input[type="range"] {
+        width: 200px;
+        accent-color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <h1 data-i18n="reader_title">Read Aloud reader</h1>
+    <p class="note" id="sourceNote"></p>
+
+    <h2 data-i18n="reader_queue_title">Queue</h2>
+    <ul id="queueList" class="list"></ul>
+    <p id="queueEmpty" class="empty hidden" data-i18n="reader_queue_empty">
+      The queue is empty. Add pages from the popup.
+    </p>
+
+    <div class="toolbar">
+      <button id="startBtn" type="button" class="primary" data-i18n="reader_start">Start</button>
+      <button id="pauseBtn" type="button" data-i18n="pause" disabled>Pause</button>
+      <button id="stopBtn" type="button" class="danger" data-i18n="stop" disabled>Stop</button>
+      <button id="nextBtn" type="button" data-i18n="reader_next" disabled>Next item</button>
+    </div>
+
+    <div class="toolbar">
+      <label class="inline"
+        ><span data-i18n="speed_label">Speed</span>
+        <input type="range" id="rate" min="0.5" max="2" step="0.05" value="0.85" />
+      </label>
+      <span id="rateValue">0.85</span>
+    </div>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+
+    <h2 data-i18n="reader_export_title">Export</h2>
+    <div class="toolbar">
+      <select id="exportFormat" aria-label="Transcript format">
+        <option value="markdown" data-i18n="export_format_md">Markdown (.md)</option>
+        <option value="text" data-i18n="export_format_txt">Plain text (.txt)</option>
+      </select>
+      <button id="exportTextBtn" type="button" data-i18n="reader_export_transcript">
+        Export transcript
+      </button>
+      <button id="exportAudioBtn" type="button" data-i18n="reader_export_audio">
+        Export audio
+      </button>
+    </div>
+    <p class="note" data-i18n="reader_audio_note">
+      Audio export needs an online voice (see settings). Local voices cannot be saved as audio.
+    </p>
+
+    <script src="lib/core.js"></script>
+    <script src="lib/tab-reader.js"></script>
+    <script src="lib/i18n.js"></script>
+    <script src="lib/page-text.js"></script>
+    <script type="module" src="reader.js"></script>
+  </body>
+</html>

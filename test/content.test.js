@@ -619,3 +619,382 @@ describe('content script — very long text', () => {
     assert.equal(second.text[0], longText[firstLength]);
   });
 });
+
+describe('content script — article text (speech matches what is visible)', () => {
+  it('does not speak scripts or hidden text inside the article', () => {
+    const harness = createContentHarness();
+    harness.useArticleWithNoise(LONG_ARTICLE, {
+      script: 'window.dataLayer = [{"event":"pageview"}];',
+      hidden: 'Subscribe to our newsletter popup text'
+    });
+    harness.clearSelection();
+    const { response } = read(harness);
+
+    assert.equal(response.success, true);
+    assert.equal(harness.spoken[0], LONG_ARTICLE);
+    assert.ok(!harness.spoken[0].includes('dataLayer'), 'script code was spoken');
+    assert.ok(!harness.spoken[0].includes('newsletter'), 'hidden text was spoken');
+  });
+});
+
+describe('content script — the last selection', () => {
+  it('reads the remembered selection when nothing is selected any more', () => {
+    const harness = createContentHarness();
+    harness.select(PAGE_TEXT);
+    harness.document.dispatch('selectionchange');
+    harness.clearSelection();
+
+    const { response } = read(harness);
+    assert.equal(response.success, true);
+    assert.equal(harness.spoken[0], PAGE_TEXT);
+  });
+
+  it('forgets it once the user clicks on the page', () => {
+    const harness = createContentHarness();
+    harness.useNoArticle();
+    harness.select(PAGE_TEXT);
+    harness.document.dispatch('selectionchange');
+    harness.clearSelection();
+    harness.document.dispatch('mousedown');
+
+    const { response } = harness.send({ action: 'read', settings: {} });
+    assert.equal(response.success, false);
+    assert.equal(response.error, 'no-text');
+  });
+
+  it('forgets it once the user types a key on the page', () => {
+    const harness = createContentHarness();
+    harness.useNoArticle();
+    harness.select(PAGE_TEXT);
+    harness.document.dispatch('selectionchange');
+    harness.clearSelection();
+    harness.document.dispatch('keydown', { altKey: false, ctrlKey: false, metaKey: false });
+
+    const { response } = harness.send({ action: 'read', settings: {} });
+    assert.equal(response.error, 'no-text');
+  });
+
+  it('keeps it for the extension shortcut, which is a key press with Alt', () => {
+    const harness = createContentHarness();
+    harness.select(PAGE_TEXT);
+    harness.document.dispatch('selectionchange');
+    harness.clearSelection();
+    harness.document.dispatch('keydown', { altKey: true, ctrlKey: false, metaKey: false });
+
+    const { response } = read(harness);
+    assert.equal(response.success, true);
+  });
+});
+
+describe('content script — selection captured by the popup', () => {
+  const REPEATED = 'The same sentence appears three times on this page.';
+
+  it('highlights the exact copy the popup captured, not an earlier one', () => {
+    const harness = createContentHarness();
+    const nodes = harness.useRepeatedPage(REPEATED);
+    harness.clearSelection(); // the popup has taken the live selection away
+
+    const { response } = harness.send({
+      action: 'read',
+      settings: {},
+      selectionData: {
+        text: REPEATED,
+        startIndex: 1,
+        startOffset: 0,
+        endIndex: 1,
+        endOffset: REPEATED.length
+      }
+    });
+    harness.flush(200);
+    assert.equal(response.success, true);
+
+    harness.lastUtterance().onboundary({ name: 'word', charIndex: 4, charLength: 4 });
+    assert.equal(harness.lastHighlightRange().startNode, nodes.middle);
+  });
+
+  it('still reads the captured text when its position cannot be found', () => {
+    const harness = createContentHarness();
+    harness.clearSelection();
+    const { response } = harness.send({
+      action: 'read',
+      settings: {},
+      selectionData: { text: PAGE_TEXT, startIndex: 99, startOffset: 0, endIndex: 99, endOffset: 3 }
+    });
+    harness.flush(200);
+
+    assert.equal(response.success, true);
+    assert.equal(harness.spoken[0], PAGE_TEXT);
+  });
+});
+
+describe('content script — form fields', () => {
+  it('reads the text selected in a textarea, without highlighting it', () => {
+    const harness = createContentHarness();
+    harness.setActiveElement({
+      tagName: 'TEXTAREA',
+      value: 'Typed words here',
+      selectionStart: 0,
+      selectionEnd: 5
+    });
+    const { response } = read(harness);
+
+    assert.equal(response.success, true);
+    assert.equal(harness.spoken[0], 'Typed');
+    harness.lastUtterance().onboundary({ name: 'word', charIndex: 0, charLength: 5 });
+    assert.equal(harness.highlight(), null, 'no highlight for form field text');
+    assert.equal(harness.marker(), null, 'no marker is written into the page');
+  });
+
+  it('never reads a password field', () => {
+    const harness = createContentHarness();
+    harness.useNoArticle();
+    harness.setActiveElement({
+      tagName: 'INPUT',
+      type: 'password',
+      value: 'hunter2',
+      selectionStart: 0,
+      selectionEnd: 7
+    });
+    const { response } = harness.send({ action: 'read', settings: {} });
+
+    assert.equal(response.error, 'no-text');
+    assert.deepEqual(harness.spoken, []);
+  });
+});
+
+describe('content script — language of the page', () => {
+  it('picks a voice in the page language and tells the user why', () => {
+    const harness = createContentHarness();
+    harness.setVoices([
+      { name: 'English', lang: 'en-US', localService: true },
+      { name: 'Hortense', lang: 'fr-FR', localService: true }
+    ]);
+    harness.setPageLanguage('fr');
+    harness.select(PAGE_TEXT);
+    harness.send({ action: 'read', settings: { voice: 'English', rate: 1, pitch: 1 } });
+    harness.flush(200);
+
+    const utterance = harness.lastUtterance();
+    assert.equal(utterance.voice.name, 'Hortense');
+    assert.equal(utterance.lang, 'fr');
+    assert.ok(harness.toast(), 'the user is told the voice was switched');
+  });
+
+  it('keeps the chosen voice when it already speaks the page language', () => {
+    const harness = createContentHarness();
+    harness.setVoices([
+      { name: 'English', lang: 'en-US', localService: true },
+      { name: 'Hortense', lang: 'fr-FR', localService: true }
+    ]);
+    harness.setPageLanguage('en-GB');
+    harness.select(PAGE_TEXT);
+    harness.send({ action: 'read', settings: { voice: 'English', rate: 1, pitch: 1 } });
+    harness.flush(200);
+
+    assert.equal(harness.lastUtterance().voice.name, 'English');
+  });
+});
+
+describe('content script — re-injection after the extension is reloaded', () => {
+  it('takes over a page whose old copy is orphaned', () => {
+    const harness = createContentHarness();
+    harness.invalidateExtensionContext();
+    harness.injectAgain();
+    harness.restoreExtensionContext();
+
+    const { response } = read(harness, PAGE_TEXT);
+    assert.equal(response.success, true);
+    assert.equal(harness.spoken[0], PAGE_TEXT);
+  });
+
+  it('leaves a live copy alone', () => {
+    const harness = createContentHarness();
+    harness.injectAgain();
+    harness.select(PAGE_TEXT);
+    const { response } = read(harness);
+    assert.equal(response.success, true);
+    assert.equal(harness.spoken.length, 1, 'the second copy must not speak again');
+  });
+});
+
+describe('content script — panels that scroll by themselves', () => {
+  it('scrolls the panel instead of the page', () => {
+    const harness = createContentHarness();
+    const panel = harness.useScrollPanel({ scrollHeight: 4000, clientHeight: 300, top: 100 });
+    harness.setHighlightRect({ left: 12, top: 600, right: 92, bottom: 620, width: 80, height: 20 });
+    harness.select(PAGE_TEXT);
+    harness.send({ action: 'read', settings: {} });
+    harness.flush(200);
+    harness.lastUtterance().onboundary({ name: 'word', charIndex: 0, charLength: 4 });
+
+    assert.equal(harness.scrollCalls.length, 0, 'the page itself must not scroll');
+    assert.equal(panel.scrollCalls.length, 1, 'the panel should scroll once');
+    assert.ok(panel.scrollCalls[0].top > 0);
+  });
+});
+
+describe('content script — a voice that is no longer installed', () => {
+  it('tells the user once, and still reads with the browser default voice', () => {
+    const harness = createContentHarness();
+    harness.select(PAGE_TEXT);
+    const { response } = harness.send({
+      action: 'read',
+      settings: { voice: 'Voice That Was Removed', rate: 1, pitch: 1 }
+    });
+    harness.flush(200);
+
+    assert.equal(response.success, true);
+    assert.equal(harness.lastUtterance().voice, null, 'the browser default is used');
+    assert.ok(harness.toast(), 'the user is told why the voice changed');
+    assert.match(harness.toast().textContent, /Voice That Was Removed/);
+  });
+});
+
+describe('content script — speech clean-up and skipping', () => {
+  it('speaks abbreviations in full and leaves out citation markers and raw URLs', () => {
+    const harness = createContentHarness();
+    read(harness, 'Dr. Smith wrote this [1] at https://example.com/a/b today.');
+
+    const spoken = harness.lastUtterance().text;
+    assert.match(spoken, /Doctor/);
+    assert.doesNotMatch(spoken, /\[1\]/);
+    assert.doesNotMatch(spoken, /https?:\/\//);
+  });
+
+  it('skips to the next sentence and speaks from there', () => {
+    const harness = createContentHarness();
+    read(harness, 'First sentence here. Second one! Third?');
+
+    const { response } = harness.send({ action: 'skip', unit: 'sentence', direction: 1 });
+    harness.flush(200);
+
+    assert.equal(response.success, true);
+    assert.ok(harness.lastUtterance().text.startsWith('Second one'));
+  });
+
+  it('goes back to the start of the current sentence when skipping back from the first one', () => {
+    const harness = createContentHarness();
+    read(harness, 'First sentence here. Second one!');
+
+    const { response } = harness.send({ action: 'skip', unit: 'sentence', direction: -1 });
+    harness.flush(200);
+
+    assert.equal(response.success, true);
+    assert.ok(harness.lastUtterance().text.startsWith('First'));
+  });
+});
+
+describe('content script — progress, sleep timer and mini player', () => {
+  it('reports progress and time left while reading', () => {
+    const harness = createContentHarness();
+    read(harness, PAGE_TEXT);
+    harness.lastUtterance().onboundary({ name: 'word', charIndex: 6, charLength: 5 });
+
+    const { response } = harness.send({ action: 'getStatus' });
+
+    assert.equal(response.isReading, true);
+    assert.ok(response.progress > 0 && response.progress < 1);
+    assert.equal(typeof response.remainingSeconds, 'number');
+  });
+
+  it('stops reading when the sleep timer runs out', () => {
+    const harness = createContentHarness();
+    harness.select(PAGE_TEXT);
+    harness.send({ action: 'read', settings: {}, sleepMinutes: 1 });
+    harness.flush(200);
+    assert.equal(harness.send({ action: 'getStatus' }).response.isReading, true);
+
+    harness.flush(61000);
+
+    assert.equal(harness.send({ action: 'getStatus' }).response.isReading, false);
+  });
+
+  it('shows the mini player while reading and removes it when the reading ends', () => {
+    const harness = createContentHarness();
+    read(harness, PAGE_TEXT);
+    assert.ok(harness.miniPlayer(), 'the player is shown');
+
+    harness.lastUtterance().onend();
+
+    assert.equal(harness.miniPlayer(), null);
+  });
+
+  it('does not show the mini player when the setting is off', () => {
+    const harness = createContentHarness();
+    harness.select(PAGE_TEXT);
+    harness.send({ action: 'read', settings: { miniPlayer: false } });
+    harness.flush(200);
+
+    assert.equal(harness.miniPlayer(), null);
+  });
+
+  it('keeps the reading position for an article so it can be continued', () => {
+    const harness = createContentHarness();
+    harness.useArticle(LONG_ARTICLE);
+    harness.send({ action: 'read', settings: {} });
+    harness.flush(200);
+    harness.lastUtterance().onboundary({ name: 'word', charIndex: 120, charLength: 5 });
+
+    harness.send({ action: 'stop' });
+
+    const saved = Object.values(harness.stored).find(
+      (value) => value && value.offset !== undefined
+    );
+    assert.ok(saved, 'a position was saved');
+    assert.equal(saved.offset, 120);
+  });
+});
+
+describe('content script — highlight styles', () => {
+  it('uses the highlight style the user chose', () => {
+    const harness = createContentHarness();
+    harness.select(PAGE_TEXT);
+    harness.send({ action: 'read', settings: { highlight: 'underline' } });
+    harness.flush(200);
+    harness.lastUtterance().onboundary({ name: 'word', charIndex: 6, charLength: 5 });
+
+    assert.ok(harness.highlight().className.includes('read-aloud-style-underline'));
+  });
+
+  it('draws no highlight for the "off" style, but still reads', () => {
+    const harness = createContentHarness();
+    harness.select(PAGE_TEXT);
+    harness.send({ action: 'read', settings: { highlight: 'off' } });
+    harness.flush(200);
+    harness.lastUtterance().onboundary({ name: 'word', charIndex: 6, charLength: 5 });
+
+    assert.equal(harness.highlight(), null);
+    assert.equal(harness.send({ action: 'getStatus' }).response.isReading, true);
+  });
+});
+
+describe('content script — online voices and text export', () => {
+  it('asks the background for audio when the online voice is chosen', () => {
+    const harness = createContentHarness();
+    harness.select(PAGE_TEXT);
+    harness.send({ action: 'read', settings: { voiceProvider: 'online' } });
+    harness.flush(200);
+
+    assert.equal(harness.lastUtterance(), null, 'the browser voice is not used');
+  });
+
+  it('tells the user when the online voice is not set up, and stops', async () => {
+    const harness = createContentHarness();
+    harness.select(PAGE_TEXT);
+    harness.send({ action: 'read', settings: { voiceProvider: 'online' } });
+    harness.flush(200);
+    await new Promise((resolve) => setImmediate(resolve)); // the background answers asynchronously
+
+    assert.ok(harness.toast(), 'a message is shown');
+    assert.equal(harness.send({ action: 'getStatus' }).response.isReading, false);
+  });
+
+  it('returns the selected text for export without starting speech', () => {
+    const harness = createContentHarness();
+    harness.select(PAGE_TEXT);
+    const { response } = harness.send({ action: 'getText' });
+
+    assert.equal(response.text, PAGE_TEXT);
+    assert.equal(harness.lastUtterance(), null);
+  });
+});

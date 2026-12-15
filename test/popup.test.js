@@ -114,6 +114,21 @@ describe('popup — settings', () => {
     assert.equal(harness.stored.voiceName, 'Microsoft David');
   });
 
+  it('changes speed with the one-click buttons and marks the chosen one', async () => {
+    const harness = createPopupHarness();
+    await harness.ready();
+
+    await harness.click('speed150');
+    assert.equal(harness.el('rate').value, '1.5');
+    assert.equal(harness.el('speed150').getAttribute('aria-pressed'), 'true');
+    assert.equal(harness.el('speed100').getAttribute('aria-pressed'), 'false');
+
+    // Saves are batched; closing the popup writes the pending change.
+    harness.windowListeners.pagehide();
+    await harness.settle();
+    assert.equal(harness.stored.rate, '1.5');
+  });
+
   it('writes a pending change when the popup closes', async () => {
     const harness = createPopupHarness();
     await harness.ready();
@@ -137,7 +152,7 @@ describe('popup — settings', () => {
     assert.equal(harness.el('rateValue').textContent, '0.8');
 
     await harness.click('presetFast');
-    assert.equal(harness.el('rate').value, '1.1');
+    assert.equal(harness.el('rate').value, '1.25');
     assert.equal(harness.el('pitch').value, '1');
   });
 
@@ -149,7 +164,7 @@ describe('popup — settings', () => {
     await harness.run('restoreSettings()');
     await harness.settle();
 
-    assert.equal(harness.el('rate').value, '0.85');
+    assert.equal(harness.el('rate').value, '1');
     assert.equal(harness.el('pitch').value, '1');
     assert.ok(
       harness.logs.warn.some((line) => line.includes('Could not read the saved settings')),
@@ -309,5 +324,152 @@ describe('popup — error messages', () => {
     await harness.click('readBtn');
 
     assert.match(harness.el('hint').textContent, /No active tab/);
+  });
+});
+
+describe('popup — selections inside embedded frames', () => {
+  const FRAME_TEXT = 'Words inside the frame';
+  const frameCapture = {
+    text: FRAME_TEXT,
+    startIndex: 0,
+    startOffset: 0,
+    endIndex: 0,
+    endOffset: FRAME_TEXT.length
+  };
+
+  it('reads the selection in the frame that holds it, not the page', async () => {
+    const harness = createPopupHarness();
+    await harness.ready();
+    harness.state.captureResults = [
+      { frameId: 0, result: null },
+      { frameId: 5, result: frameCapture }
+    ];
+
+    await harness.clickAndFlush('readBtn');
+
+    const read = harness.sentMessages.findIndex((message) => message.action === 'read');
+    assert.equal(harness.sentFrames[read], 5, 'the read request goes to frame 5');
+    assert.deepEqual(harness.sentMessages[read].selectionData, frameCapture);
+  });
+
+  it('prefers the top page when both the page and a frame have a selection', async () => {
+    const harness = createPopupHarness();
+    await harness.ready();
+    harness.state.captureResults = [
+      { frameId: 5, result: frameCapture },
+      { frameId: 0, result: { text: 'Top page text' } }
+    ];
+
+    await harness.clickAndFlush('readBtn');
+
+    const read = harness.sentMessages.findIndex((message) => message.action === 'read');
+    assert.equal(harness.sentFrames[read], 0);
+    assert.equal(harness.sentMessages[read].selectionData.text, 'Top page text');
+  });
+
+  it('injects the reader into that frame when it is not ready yet', async () => {
+    const harness = createPopupHarness();
+    await harness.ready();
+    harness.state.captureResults = [{ frameId: 5, result: frameCapture }];
+    harness.state.failReadOnce = true;
+
+    await harness.clickAndFlush('readBtn');
+
+    // Compared as plain data: the popup runs in its own VM realm.
+    const target = JSON.parse(JSON.stringify(harness.state.injectionTargets.at(-1)));
+    assert.deepEqual(target, { tabId: 7, frameIds: [5] });
+    assert.equal(harness.el('pauseBtn').disabled, false, 'the retry in the frame starts reading');
+  });
+
+  it('sends Pause and Stop to the frame that is reading', async () => {
+    const harness = createPopupHarness();
+    await harness.ready();
+    harness.state.captureResults = [{ frameId: 5, result: frameCapture }];
+    await harness.clickAndFlush('readBtn');
+
+    await harness.click('pauseBtn');
+    assert.equal(harness.sentFrames.at(-1), 5, 'pause goes to the reading frame');
+    assert.equal(harness.sentMessages.at(-1).action, 'pause');
+
+    await harness.click('stopBtn');
+    assert.equal(harness.sentFrames.at(-1), 5, 'stop goes to the reading frame');
+    assert.equal(harness.sentMessages.at(-1).action, 'stop');
+  });
+
+  it('remembers the reading frame, so a reopened popup still reaches it', async () => {
+    const first = createPopupHarness();
+    await first.ready();
+    first.state.captureResults = [{ frameId: 5, result: frameCapture }];
+    await first.clickAndFlush('readBtn');
+
+    const reopened = createPopupHarness();
+    Object.assign(reopened.session, first.session);
+    await reopened.ready();
+    await reopened.click('stopBtn');
+
+    assert.equal(reopened.sentFrames.at(-1), 5);
+  });
+
+  it('uses the top page when nothing is selected anywhere', async () => {
+    const harness = createPopupHarness();
+    await harness.ready();
+    harness.state.captureResults = [
+      { frameId: 0, result: null },
+      { frameId: 5, result: null }
+    ];
+
+    await harness.clickAndFlush('readBtn');
+
+    const read = harness.sentMessages.findIndex((message) => message.action === 'read');
+    assert.equal(harness.sentFrames[read], 0);
+    assert.equal(harness.sentMessages[read].selectionData, null);
+  });
+});
+
+describe('popup — per-site and reading options', () => {
+  it('saves the current choices for this site only', async () => {
+    const harness = createPopupHarness();
+    await harness.ready();
+    harness.el('highlight').value = 'underline';
+
+    await harness.click('saveSiteBtn');
+
+    const saved = harness.stored.siteSettings['example.com'];
+    assert.ok(saved, 'settings are kept under the site host');
+    assert.equal(saved.highlight, 'underline');
+    assert.equal(saved.voicesByLanguage, undefined, 'the language map stays global');
+  });
+
+  it('removes the site settings when reset', async () => {
+    const harness = createPopupHarness({
+      stored: { siteSettings: { 'example.com': { rate: 1.5 } } }
+    });
+    await harness.ready();
+
+    await harness.click('resetSiteBtn');
+
+    assert.equal(JSON.parse(JSON.stringify(harness.stored.siteSettings))['example.com'], undefined);
+  });
+
+  it('sends the sleep timer and reader options with a read request', async () => {
+    const harness = createPopupHarness();
+    await harness.ready();
+    harness.el('sleep').value = '15';
+    harness.el('readerMode').checked = false;
+
+    await harness.click('readBtn');
+
+    const read = JSON.parse(JSON.stringify(harness.sentMessages)).find((m) => m.action === 'read');
+    assert.equal(read.sleepMinutes, 15);
+    assert.equal(read.settings.readerMode, false);
+  });
+
+  it('offers to continue an article from where it stopped', async () => {
+    // The content script answers resumeOffer with a saved position.
+    const harness = createPopupHarness({ readResponse: { offset: 300, percent: 40 } });
+    await harness.ready();
+
+    assert.equal(harness.el('continueBtn').classList.contains('hidden'), false);
+    assert.equal(harness.el('continueBtn').textContent, 'Continue from 40%');
   });
 });

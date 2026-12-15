@@ -44,6 +44,7 @@ function createContentHarness(options) {
   pageTextNode.isConnected = true;
   document.body.appendChild(paragraph);
   walkNodes = [pageTextNode];
+  document._textOrder = () => walkNodes;
 
   document.getElementsByTagName = (tag) => (hasArticleParagraphs && tag === 'p' ? [paragraph] : []);
 
@@ -101,7 +102,17 @@ function createContentHarness(options) {
     this.onboundary = null;
   }
 
+  const localStore = {};
   const chromeStub = {
+    storage: {
+      local: {
+        get: async (key) => ({ [key]: localStore[key] }),
+        set: async (values) => Object.assign(localStore, values),
+        remove: async (key) => {
+          delete localStore[key];
+        }
+      }
+    },
     runtime: {
       id: 'test-extension-id',
       onMessage: {
@@ -125,6 +136,8 @@ function createContentHarness(options) {
     speechSynthesis,
     SpeechSynthesisUtterance,
     Node: { TEXT_NODE: 3, ELEMENT_NODE: 1 },
+    location: { href: 'https://example.com/article' },
+    URL,
     NodeFilter: { SHOW_TEXT: 4, FILTER_ACCEPT: 1, FILTER_REJECT: 2 },
     chrome: chromeStub
   });
@@ -268,6 +281,12 @@ function createContentHarness(options) {
       hasArticleParagraphs = false;
       const article = document.createElement('article');
       article.textContent = text;
+      // A real article has text nodes, and the highlighter walks those.
+      const node = document.createTextNode(text);
+      node.parentNode = article;
+      node.parentElement = article;
+      node.isConnected = true;
+      walkNodes = [node];
       document.getElementsByTagName = (tag) => (tag === 'article' ? [article] : []);
     },
 
@@ -275,6 +294,86 @@ function createContentHarness(options) {
     useNoArticle() {
       hasArticleParagraphs = false;
       document.getElementsByTagName = () => [];
+    },
+
+    /**
+     * An article whose markup also holds an inline <script> and a hidden
+     * <div>, as many real pages do. Their text is inside the article's range.
+     */
+    useArticleWithNoise(text, noise) {
+      hasArticleParagraphs = false;
+      const article = document.createElement('article');
+      article.textContent = text + noise.script + noise.hidden;
+      const body = document.createTextNode(text);
+      body.parentNode = article;
+      body.parentElement = article;
+      body.isConnected = true;
+
+      const script = document.createElement('script');
+      script.parentElement = article;
+      const code = document.createTextNode(noise.script);
+      code.parentNode = script;
+      code.parentElement = script;
+      code.isConnected = true;
+
+      const hidden = document.createElement('div');
+      hidden.hidden = true;
+      hidden.parentElement = article;
+      const hiddenText = document.createTextNode(noise.hidden);
+      hiddenText.parentNode = hidden;
+      hiddenText.parentElement = hidden;
+      hiddenText.isConnected = true;
+
+      walkNodes = [body, code, hiddenText];
+      document.getElementsByTagName = (tag) => (tag === 'article' ? [article] : []);
+      return article;
+    },
+
+    /**
+     * Puts the page's paragraph inside a panel that scrolls by itself. The
+     * panel reports the scroll sizes given, and records its own scroll calls.
+     */
+    useScrollPanel(sizes) {
+      const panel = document.createElement('div');
+      panel.scrollHeight = sizes.scrollHeight;
+      panel.clientHeight = sizes.clientHeight;
+      panel.top = sizes.top;
+      panel.scrollTop = 0;
+      panel.scrollCalls = [];
+      panel.scrollTo = (options) => {
+        panel.scrollCalls.push(options);
+      };
+      panel.getBoundingClientRect = () => ({
+        top: panel.top,
+        bottom: panel.top + sizes.clientHeight
+      });
+
+      paragraph.parentElement = panel;
+      sandbox.window.getComputedStyle = (element) => ({
+        display: 'block',
+        overflowY: element === panel ? 'auto' : 'visible'
+      });
+      return panel;
+    },
+
+    /** Sets the form field that has the keyboard focus. */
+    setActiveElement(element) {
+      document.activeElement = element;
+    },
+
+    /** Sets the language the page declares on <html>. */
+    setPageLanguage(lang) {
+      document.documentElement.lang = lang;
+    },
+
+    /** Runs the content script again in the same page, as a re-injection does. */
+    injectAgain() {
+      loadScript(sandbox, 'content.js');
+    },
+
+    /** Brings the extension context back after a simulated reload. */
+    restoreExtensionContext() {
+      chromeStub.runtime.id = 'test-extension-id';
     },
 
     setVoices(list) {
@@ -302,7 +401,9 @@ function createContentHarness(options) {
 
     highlight: () => document.getElementById('read-aloud-floating-highlight'),
     marker: () => document.getElementById('read-aloud-selection-marker'),
-    toast: () => document.getElementById('read-aloud-toast')
+    toast: () => document.getElementById('read-aloud-toast'),
+    miniPlayer: () => document.getElementById('read-aloud-mini-player'),
+    stored: localStore
   };
 }
 
@@ -314,6 +415,8 @@ function createPopupHarness(options) {
   const elements = new Map();
   const stored = Object.assign({}, settings.stored);
   const sentMessages = [];
+  const sentFrames = [];
+  const session = {};
   const runtimeListeners = [];
   const windowListeners = {};
 
@@ -321,7 +424,9 @@ function createPopupHarness(options) {
     failReadOnce: false,
     failInjection: false,
     injections: 0,
-    readResponse: null,
+    injectionTargets: [],
+    captureResults: null, // per-frame results of the selection capture
+    readResponse: settings.readResponse || null,
     tab: { id: 7, url: 'https://example.com/article' },
     voices: settings.voices || [
       { name: 'Google US English', lang: 'en-US', localService: false },
@@ -334,8 +439,8 @@ function createPopupHarness(options) {
     readBtn: { disabled: false, textContent: 'Read' },
     pauseBtn: { disabled: true, textContent: 'Pause' },
     stopBtn: { disabled: true, textContent: 'Stop' },
-    rate: { value: '0.85' },
-    rateValue: { textContent: '0.85' },
+    rate: { value: '1' },
+    rateValue: { textContent: '1' },
     pitch: { value: '1' },
     pitchValue: { textContent: '1' },
     hint: { classes: ['hidden'] },
@@ -364,6 +469,7 @@ function createPopupHarness(options) {
     clearTimeout: timers.api.clearTimeout,
     setInterval: timers.api.setInterval,
     clearInterval: timers.api.clearInterval,
+    URL,
     document,
     speechSynthesis: {
       getVoices: () => state.voices,
@@ -381,6 +487,10 @@ function createPopupHarness(options) {
         getManifest: () => ({ version: '1.0.0' })
       },
       storage: {
+        session: {
+          get: async (key) => ({ [key]: session[key] }),
+          set: async (values) => Object.assign(session, values)
+        },
         sync: {
           get: async () => Object.assign({}, stored),
           set: async (values) => Object.assign(stored, values)
@@ -392,8 +502,9 @@ function createPopupHarness(options) {
       },
       tabs: {
         query: async () => [state.tab],
-        sendMessage: async (_tabId, message) => {
+        sendMessage: async (_tabId, message, options) => {
           sentMessages.push(message);
+          sentFrames.push(options?.frameId ?? 0);
           if (message.action === 'read' && state.failReadOnce) {
             state.failReadOnce = false;
             throw new Error('Could not establish connection. Receiving end does not exist.');
@@ -405,12 +516,14 @@ function createPopupHarness(options) {
         executeScript: async (execOptions) => {
           if (execOptions?.files) {
             state.injections++;
+            state.injectionTargets.push(execOptions.target);
             if (state.failInjection) {
               throw new Error(
                 'Cannot access contents of the page. Extension manifest must request permission.'
               );
             }
           }
+          if (state.captureResults) return state.captureResults;
           return [{ result: { text: 'selected text' } }];
         },
         insertCSS: async () => {}
@@ -423,6 +536,8 @@ function createPopupHarness(options) {
   };
 
   loadScript(sandbox, 'lib/core.js');
+  loadScript(sandbox, 'lib/tab-reader.js');
+  loadScript(sandbox, 'lib/i18n.js');
   loadScript(sandbox, 'popup.js');
 
   const settle = async () => {
@@ -435,7 +550,9 @@ function createPopupHarness(options) {
     document,
     elements,
     stored,
+    session,
     sentMessages,
+    sentFrames,
     runtimeListeners,
     windowListeners,
     state,
