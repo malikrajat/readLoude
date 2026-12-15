@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Read Aloud settings</title>
+    <style>
+      /* Colour pairs below are checked by `npm run check` (scripts/verify.js). */
+      :root {
+        color-scheme: light dark;
+        --bg: #ffffff;
+        --text: #0f172a;
+        --muted: #475569;
+        --surface: #f1f5f9;
+        --border: #cbd5e1;
+        --accent: #15803d;
+        --accent-text: #ffffff;
+        --danger: #b91c1c;
+        --danger-text: #ffffff;
+        --ok-bg: #dcfce7;
+        --ok-text: #14532d;
+        --error-bg: #fee2e2;
+        --error-text: #7f1d1d;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1220;
+          --text: #e2e8f0;
+          --muted: #a3b1c6;
+          --surface: #1e293b;
+          --border: #334155;
+          --ok-bg: #052e16;
+          --ok-text: #86efac;
+          --error-bg: #450a0a;
+          --error-text: #fca5a5;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 32px 24px 64px;
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        font-size: 15px;
+        line-height: 1.5;
+      }
+
+      h1 {
+        margin: 0 0 20px;
+        font-size: 26px;
+      }
+
+      h2 {
+        margin: 0 0 10px;
+        font-size: 18px;
+      }
+
+      section {
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+      }
+
+      p.note {
+        margin: 0 0 12px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      label {
+        display: block;
+        margin: 12px 0 6px;
+        font-weight: 600;
+        font-size: 14px;
+      }
+
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 400;
+      }
+
+      .check input {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        accent-color: var(--accent);
+      }
+
+      select,
+      input[type="text"] {
+        width: 100%;
+        min-height: 38px;
+        padding: 6px 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background-color: var(--bg);
+        color: var(--text);
+        font: inherit;
+      }
+
+      input[type="range"] {
+        width: 100%;
+        accent-color: var(--accent);
+      }
+
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .row > * {
+        flex: 1;
+      }
+
+      button {
+        min-height: 38px;
+        padding: 6px 14px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background-color: var(--surface);
+        color: var(--text);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      button.primary {
+        border-color: var(--accent);
+        background-color: var(--accent);
+        color: var(--accent-text);
+      }
+
+      button.danger {
+        border-color: var(--danger);
+        background-color: var(--danger);
+        color: var(--danger-text);
+      }
+
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible {
+        outline: 3px solid var(--text);
+        outline-offset: 2px;
+      }
+
+      .list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .list li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 12px;
+        margin-bottom: 8px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+      }
+
+      .list .detail {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .empty {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+      }
+
+      #status {
+        margin-top: 16px;
+        padding: 10px 12px;
+        border-radius: 6px;
+        font-weight: 600;
+      }
+
+      #status:empty {
+        display: none;
+      }
+
+      #status.ok {
+        background-color: var(--ok-bg);
+        color: var(--ok-text);
+      }
+
+      #status.error {
+        background-color: var(--error-bg);
+        color: var(--error-text);
+      }
+
+      .hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <h1 data-i18n="options_title">Read Aloud settings</h1>
+
+    <section>
+      <h2 data-i18n="options_defaults">Default settings</h2>
+      <p class="note">These apply to every page unless a site has its own settings.</p>
+
+      <label for="voice" data-i18n="voice_label">Voice</label>
+      <select id="voice"></select>
+
+      <label for="rate"
+        ><span data-i18n="speed_label">Speed</span>: <span id="rateValue">1</span></label
+      >
+      <input type="range" id="rate" min="0.5" max="2" step="0.05" value="1" />
+
+      <label for="pitch"
+        ><span data-i18n="pitch_label">Pitch</span>: <span id="pitchValue">1</span></label
+      >
+      <input type="range" id="pitch" min="0.5" max="2" step="0.05" value="1" />
+
+      <label class="check"
+        ><input type="checkbox" id="readerMode" />
+        <span data-i18n="reader_mode">Skip menus, ads and comments in articles</span></label
+      >
+      <label class="check"
+        ><input type="checkbox" id="miniPlayer" />
+        <span data-i18n="mini_player_option">Show the mini player</span></label
+      >
+
+      <label for="highlight" data-i18n="highlight_style">Highlight style</label>
+      <select id="highlight">
+        <option value="box" data-i18n="highlight_box">Box</option>
+        <option value="underline" data-i18n="highlight_underline">Underline</option>
+        <option value="contrast" data-i18n="highlight_contrast">High contrast</option>
+        <option value="off" data-i18n="highlight_off">No highlight</option>
+      </select>
+    </section>
+
+    <section>
+      <h2 data-i18n="online_title">Online voice (optional)</h2>
+      <p class="note" data-i18n="online_text">
+        Off by default. When on, the text of the part being read is sent to the voice server you
+        enter below, and the audio comes back. Nothing is sent to any other address.
+      </p>
+
+      <label for="voiceProvider" data-i18n="online_provider_label">Voice source</label>
+      <select id="voiceProvider">
+        <option value="browser" data-i18n="online_provider_browser">
+          This computer (browser voices, nothing is sent)
+        </option>
+        <option value="online" data-i18n="online_provider_online">
+          Online voice server (text is sent to it)
+        </option>
+      </select>
+
+      <label for="onlineEndpoint" data-i18n="online_endpoint">Voice server address (https)</label>
+      <input type="text" id="onlineEndpoint" placeholder="https://" autocomplete="off" />
+
+      <label for="onlineVoiceName" data-i18n="online_voice">Voice name on the server</label>
+      <input type="text" id="onlineVoiceName" autocomplete="off" />
+
+      <label for="onlineKey" data-i18n="online_key"
+        >API key (optional, stored on this computer only)</label
+      >
+      <input type="password" id="onlineKey" autocomplete="off" />
+
+      <label class="check"
+        ><input type="checkbox" id="onlineConsent" />
+        <span data-i18n="online_consent"
+          >I understand that the text I read will be sent to this server.</span
+        ></label
+      >
+
+      <div class="toolbar">
+        <button id="onlineSave" type="button" class="primary" data-i18n="online_save">
+          Save and allow this server
+        </button>
+        <button id="onlineOff" type="button" class="danger" data-i18n="online_turn_off">
+          Turn off and forget the server
+        </button>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-i18n="options_voice_languages">Voice for each language</h2>
+      <p class="note">
+        When a page declares a language, its saved voice is used for that language.
+      </p>
+      <ul id="languageList" class="list"></ul>
+      <div class="row" style="margin-top: 12px">
+        <input
+          type="text"
+          id="languageCode"
+          data-i18n-label="options_language_code"
+          aria-label="Language code, for example fr"
+          placeholder="fr"
+          maxlength="8"
+        />
+        <select id="languageVoice" data-i18n-label="voice_label" aria-label="Voice"></select>
+        <button id="addLanguage" type="button" class="primary" data-i18n="options_add">Add</button>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-i18n="options_sites">Sites with their own settings</h2>
+      <ul id="siteList" class="list"></ul>
+      <p id="noSites" class="empty hidden" data-i18n="options_none">None yet.</p>
+      <div class="toolbar">
+        <button id="clearSites" type="button" class="danger" data-i18n="options_clear_sites">
+          Remove all site settings
+        </button>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-i18n="options_export">Export settings</h2>
+      <p class="note">
+        The file holds only your settings and site list. It never contains page text.
+      </p>
+      <div class="toolbar">
+        <button id="exportBtn" type="button" data-i18n="options_export">Export settings</button>
+        <button id="importBtn" type="button" data-i18n="options_import">Import settings</button>
+        <input type="file" id="importFile" accept="application/json,.json" class="hidden" />
+      </div>
+    </section>
+
+    <section class="about">
+      <h2 data-i18n="about_title">About the developer</h2>
+      <p>
+        <strong>Rajat Malik</strong>
+        is a Senior Lead Software Engineer at Siemens and a frontend architect. He builds
+        large-scale web products with Angular, React and micro-frontends, and has created
+        open-source libraries and tools.
+      </p>
+      <p data-i18n="about_work">Some of his work:</p>
+      <ul>
+        <li>
+          <a href="https://github.com/malikrajat/deepwork" target="_blank" rel="noopener noreferrer"
+            >DeepWork</a
+          >: a Pomodoro and task management desktop app built with Tauri and Angular.
+        </li>
+        <li>
+          <a
+            href="https://github.com/malikrajat/JsSandbox/releases/tag/v1.0.0"
+            target="_blank"
+            rel="noopener noreferrer"
+            >JSandbox</a
+          >: a lightweight, customizable JavaScript runtime environment.
+        </li>
+        <li>
+          <a
+            href="https://www.npmjs.com/package/about-rajat"
+            target="_blank"
+            rel="noopener noreferrer"
+            >about-rajat</a
+          >: an interactive terminal business card.
+        </li>
+      </ul>
+      <p class="about-links">
+        <a href="https://rajatmalik.dev" target="_blank" rel="noopener noreferrer"
+          >rajatmalik.dev</a
+        >
+        ·
+        <a href="https://github.com/malikrajat" target="_blank" rel="noopener noreferrer">GitHub</a>
+        ·
+        <a
+          href="https://www.linkedin.com/in/errajatmalik/"
+          target="_blank"
+          rel="noopener noreferrer"
+          >LinkedIn</a
+        >
+      </p>
+    </section>
+
+    <div id="status" role="status" aria-live="polite"></div>
+
+    <script src="lib/core.js"></script>
+    <script src="lib/tab-reader.js"></script>
+    <script src="lib/i18n.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

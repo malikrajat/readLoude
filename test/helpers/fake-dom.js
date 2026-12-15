@@ -231,7 +231,16 @@ function createDocument() {
         _selectionNodes: null,
         _rect: null,
         intersectsNode(node) {
-          return this._selectionNodes === null ? true : this._selectionNodes.includes(node);
+          if (this._selectionNodes !== null) return this._selectionNodes.includes(node);
+          // A range with both ends set covers the text nodes between them.
+          const order = document._textOrder ? document._textOrder() : [];
+          const from = order.indexOf(this.startNode);
+          const to = order.indexOf(this.endNode);
+          if (this.startNode && this.endNode && from !== -1 && to !== -1) {
+            const at = order.indexOf(node);
+            return at >= from && at <= to;
+          }
+          return true;
         },
         setStart(node, offset) {
           this.startNode = node;

@@ -147,6 +147,44 @@ function readZipEntries(zipPath) {
 
 // --- file list --------------------------------------------------------------
 
+/** Files an HTML page loads itself (scripts and styles), relative to the extension root. */
+function addPageReferences(files, pageFile) {
+  files.add(pageFile);
+  const html = fs.readFileSync(path.join(ROOT, pageFile), 'utf8');
+  const references = html.matchAll(/<(script|link)[^>]*?(?:src|href)=["']([^"']+)["']/gi);
+  for (const match of references) {
+    const reference = match[2];
+    if (
+      !/^(https?:)?\/\//i.test(reference) &&
+      !reference.startsWith('data:') &&
+      !reference.startsWith('#')
+    ) {
+      files.add(reference.replace(/^\.\//, ''));
+    }
+  }
+}
+
+/** Scripts a worker loads with importScripts('a.js', 'b.js'). */
+function addImportedScripts(files, scriptFile) {
+  const source = fs.readFileSync(path.join(ROOT, scriptFile), 'utf8');
+  for (const call of source.matchAll(/importScripts\(([^)]*)\)/g)) {
+    for (const quoted of call[1].matchAll(/["']([^"']+)["']/g)) {
+      files.add(quoted[1]);
+    }
+  }
+}
+
+/** Every messages.json under _locales, so that every language ships. */
+function addLocaleFiles(files) {
+  const base = path.join(ROOT, '_locales');
+  if (!fs.existsSync(base)) return;
+  for (const language of fs.readdirSync(base, { withFileTypes: true })) {
+    if (!language.isDirectory()) continue;
+    const messages = path.join('_locales', language.name, 'messages.json');
+    if (fs.existsSync(path.join(ROOT, messages))) files.add(messages);
+  }
+}
+
 function collectFiles() {
   const files = new Set(['manifest.json', 'LICENSE']);
 
@@ -156,17 +194,7 @@ function collectFiles() {
 
   if (manifest.action) {
     if (manifest.action.default_popup) {
-      files.add(manifest.action.default_popup);
-
-      // Anything the popup loads itself (scripts and styles) must ship too.
-      const popupHtml = fs.readFileSync(path.join(ROOT, manifest.action.default_popup), 'utf8');
-      const references = popupHtml.matchAll(/<(script|link)[^>]*?(?:src|href)=["']([^"']+)["']/gi);
-      for (const match of references) {
-        const reference = match[2];
-        if (!/^(https?:)?\/\//i.test(reference) && !reference.startsWith('data:')) {
-          files.add(reference.replace(/^\.\//, ''));
-        }
-      }
+      addPageReferences(files, manifest.action.default_popup);
     }
 
     Object.values(manifest.action.default_icon || {}).forEach((file) => {
@@ -174,8 +202,25 @@ function collectFiles() {
     });
   }
 
+  if (manifest.options_ui?.page) {
+    addPageReferences(files, manifest.options_ui.page);
+  }
+
+  // Extension pages that are opened by address rather than declared in the manifest.
+  for (const page of ['reader.html']) addPageReferences(files, page);
+
+  // The PDF library is loaded by the reader page on demand, so list it explicitly.
+  const vendor = path.join(ROOT, 'lib', 'vendor');
+  if (fs.existsSync(vendor)) {
+    for (const name of fs.readdirSync(vendor)) {
+      if (name.endsWith('.mjs') || name.endsWith('LICENSE.txt'))
+        files.add(path.join('lib', 'vendor', name));
+    }
+  }
+
   if (manifest.background?.service_worker) {
     files.add(manifest.background.service_worker);
+    addImportedScripts(files, manifest.background.service_worker);
   }
 
   (manifest.content_scripts || []).forEach((entry) => {
@@ -186,6 +231,8 @@ function collectFiles() {
       files.add(file);
     });
   });
+
+  if (manifest.default_locale) addLocaleFiles(files);
 
   return Array.from(files).sort();
 }

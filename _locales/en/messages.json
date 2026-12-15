@@ -1,0 +1,437 @@
+{
+  "app_name": {
+    "message": "Read Aloud"
+  },
+  "subtitle": {
+    "message": "Select text on a page (or open an article), then press Read."
+  },
+  "read": {
+    "message": "Read"
+  },
+  "pause": {
+    "message": "Pause"
+  },
+  "resume": {
+    "message": "Resume"
+  },
+  "stop": {
+    "message": "Stop"
+  },
+  "skip_prev_sentence": {
+    "message": "Previous sentence"
+  },
+  "skip_next_sentence": {
+    "message": "Next sentence"
+  },
+  "skip_prev_paragraph": {
+    "message": "Previous paragraph"
+  },
+  "skip_next_paragraph": {
+    "message": "Next paragraph"
+  },
+  "continue_from": {
+    "message": "Continue from {percent}%"
+  },
+  "status_reading": {
+    "message": "Reading..."
+  },
+  "status_paused": {
+    "message": "Paused"
+  },
+  "status_stopped": {
+    "message": "Stopped"
+  },
+  "time_left": {
+    "message": "About {minutes} min left"
+  },
+  "voice_label": {
+    "message": "Voice"
+  },
+  "voice_default": {
+    "message": "Browser default voice"
+  },
+  "voice_online_warning": {
+    "message": "This is an online voice: word highlighting will not work and long text may stop early. A voice without \"(online)\" is recommended."
+  },
+  "preview": {
+    "message": "Preview"
+  },
+  "preview_text": {
+    "message": "This is how this voice sounds."
+  },
+  "speed_label": {
+    "message": "Speed"
+  },
+  "pitch_label": {
+    "message": "Pitch"
+  },
+  "presets": {
+    "message": "Presets"
+  },
+  "preset_slow": {
+    "message": "Slow"
+  },
+  "preset_normal": {
+    "message": "Normal"
+  },
+  "preset_fast": {
+    "message": "Fast"
+  },
+  "reading_options": {
+    "message": "Reading options"
+  },
+  "reader_mode": {
+    "message": "Skip menus, ads and comments in articles"
+  },
+  "highlight_style": {
+    "message": "Highlight style"
+  },
+  "highlight_box": {
+    "message": "Box"
+  },
+  "highlight_underline": {
+    "message": "Underline"
+  },
+  "highlight_contrast": {
+    "message": "High contrast"
+  },
+  "highlight_off": {
+    "message": "No highlight"
+  },
+  "mini_player_option": {
+    "message": "Show the mini player"
+  },
+  "sleep_timer": {
+    "message": "Sleep timer"
+  },
+  "sleep_off": {
+    "message": "Off"
+  },
+  "sleep_15": {
+    "message": "15 minutes"
+  },
+  "sleep_30": {
+    "message": "30 minutes"
+  },
+  "sleep_60": {
+    "message": "60 minutes"
+  },
+  "site_label": {
+    "message": "This site"
+  },
+  "site_save": {
+    "message": "Save for this site"
+  },
+  "site_reset": {
+    "message": "Reset for this site"
+  },
+  "site_saved_note": {
+    "message": "Using settings saved for this site."
+  },
+  "options_link": {
+    "message": "More settings"
+  },
+  "footer_pauses": {
+    "message": "Reading pauses automatically when you switch tabs."
+  },
+  "footer_shortcuts": {
+    "message": "Shortcuts: Alt+Shift+R opens this popup, Alt+Shift+Y reads the selection, Alt+Shift+P pauses or resumes, Alt+Shift+S stops."
+  },
+  "no_active_tab": {
+    "message": "No active tab found."
+  },
+  "voice_switched": {
+    "message": "Reading this page in {language} with {voice}."
+  },
+  "menu_read_selection": {
+    "message": "Read selection aloud"
+  },
+  "about_title": {
+    "message": "About the developer"
+  },
+  "about_work": {
+    "message": "Some of his work:"
+  },
+  "status_ready": {
+    "message": "Ready"
+  },
+  "section_voice": {
+    "message": "Voice and speed"
+  },
+  "section_files": {
+    "message": "Queue and files"
+  },
+  "section_move": {
+    "message": "Move"
+  },
+  "footer_menu": {
+    "message": "Right-click a page for more: read the page, add it to the queue, and more."
+  },
+  "menu_read_page": {
+    "message": "Read this page aloud"
+  },
+  "menu_toggle": {
+    "message": "Pause or resume reading"
+  },
+  "menu_stop": {
+    "message": "Stop reading"
+  },
+  "menu_queue": {
+    "message": "Add this page to the reading queue"
+  },
+  "nothing_reading": {
+    "message": "Nothing is being read right now."
+  },
+  "select_text_first": {
+    "message": "Select some text on the page first."
+  },
+  "mini_player_label": {
+    "message": "Read Aloud player"
+  },
+  "mini_pause": {
+    "message": "Pause"
+  },
+  "mini_previous": {
+    "message": "Previous sentence"
+  },
+  "mini_next": {
+    "message": "Next sentence"
+  },
+  "mini_stop": {
+    "message": "Stop"
+  },
+  "mini_close": {
+    "message": "Close player"
+  },
+  "mini_time_left": {
+    "message": "about {minutes} min left"
+  },
+  "options_title": {
+    "message": "Read Aloud settings"
+  },
+  "options_defaults": {
+    "message": "Default settings"
+  },
+  "options_voice_languages": {
+    "message": "Voice for each language"
+  },
+  "options_language_code": {
+    "message": "Language code, for example fr"
+  },
+  "options_add": {
+    "message": "Add"
+  },
+  "options_remove": {
+    "message": "Remove"
+  },
+  "options_none": {
+    "message": "None yet."
+  },
+  "options_sites": {
+    "message": "Sites with their own settings"
+  },
+  "options_clear_sites": {
+    "message": "Remove all site settings"
+  },
+  "options_confirm_clear": {
+    "message": "Remove the settings saved for every site?"
+  },
+  "options_export": {
+    "message": "Export settings"
+  },
+  "options_import": {
+    "message": "Import settings"
+  },
+  "options_saved": {
+    "message": "Saved."
+  },
+  "options_imported": {
+    "message": "Settings imported."
+  },
+  "options_import_failed": {
+    "message": "That file could not be imported."
+  },
+  "extension_name": {
+    "message": "Read Aloud with Highlight"
+  },
+  "extension_description": {
+    "message": "Read any page or selection aloud with word-by-word highlighting. Pauses when you switch tabs and works offline."
+  },
+  "cmd_open_popup": {
+    "message": "Open the Read Aloud popup"
+  },
+  "cmd_read_selection": {
+    "message": "Read the selected text aloud"
+  },
+  "cmd_toggle_pause": {
+    "message": "Pause or resume reading"
+  },
+  "cmd_stop_reading": {
+    "message": "Stop reading"
+  },
+  "cmd_speed_up": {
+    "message": "Read faster"
+  },
+  "cmd_speed_down": {
+    "message": "Read slower"
+  },
+  "preview_failed": {
+    "message": "This voice could not be played here."
+  },
+  "reader_title": {
+    "message": "Read Aloud reader"
+  },
+  "reader_queue_title": {
+    "message": "Queue"
+  },
+  "reader_queue_empty": {
+    "message": "The queue is empty. Add pages from the popup."
+  },
+  "reader_start": {
+    "message": "Start"
+  },
+  "reader_next": {
+    "message": "Next item"
+  },
+  "reader_export_title": {
+    "message": "Export"
+  },
+  "reader_export_transcript": {
+    "message": "Export transcript"
+  },
+  "reader_export_audio": {
+    "message": "Export audio"
+  },
+  "reader_audio_note": {
+    "message": "Audio export needs an online voice (see settings). Local voices cannot be saved as audio."
+  },
+  "reader_speech_error": {
+    "message": "Reading stopped: {error}"
+  },
+  "reader_online_unreachable": {
+    "message": "The online voice could not be reached."
+  },
+  "reader_audio_error": {
+    "message": "The online voice audio could not be played."
+  },
+  "reader_loading": {
+    "message": "Loading..."
+  },
+  "reader_open_error": {
+    "message": "Could not open this page: {error}"
+  },
+  "reader_no_text": {
+    "message": "No text was found on this page."
+  },
+  "reader_done": {
+    "message": "Finished."
+  },
+  "reader_progress": {
+    "message": "Reading {title}: {percent}%"
+  },
+  "reader_stopped": {
+    "message": "Stopped."
+  },
+  "reader_transcript_saved": {
+    "message": "Transcript saved."
+  },
+  "reader_audio_progress": {
+    "message": "Preparing audio, part {part} of {total}..."
+  },
+  "reader_audio_mp3_only": {
+    "message": "Audio export works with voice servers that send MP3."
+  },
+  "reader_audio_saved": {
+    "message": "Audio saved."
+  },
+  "reader_queue_note": {
+    "message": "Reading the queue, one page after another."
+  },
+  "reader_no_source": {
+    "message": "Nothing to read. Open this page from the popup."
+  },
+  "reader_ready": {
+    "message": "Press Start to begin."
+  },
+  "export_format_md": {
+    "message": "Markdown (.md)"
+  },
+  "export_format_txt": {
+    "message": "Plain text (.txt)"
+  },
+  "queue_add": {
+    "message": "Add page to queue"
+  },
+  "queue_open": {
+    "message": "Open queue reader"
+  },
+  "queue_count": {
+    "message": "{count} in queue"
+  },
+  "queue_added": {
+    "message": "Added to the queue."
+  },
+  "queue_exists": {
+    "message": "This page is already in the queue."
+  },
+  "pdf_open": {
+    "message": "Read this PDF"
+  },
+  "export_transcript": {
+    "message": "Export transcript"
+  },
+  "popup_transcript_saved": {
+    "message": "Transcript saved."
+  },
+  "popup_no_text": {
+    "message": "Select some text, or open an article, first."
+  },
+  "online_title": {
+    "message": "Online voice (optional)"
+  },
+  "online_text": {
+    "message": "Off by default. When on, the text of the part being read is sent to the voice server you enter below, and the audio comes back. Nothing is sent to any other address."
+  },
+  "online_provider_label": {
+    "message": "Voice source"
+  },
+  "online_provider_browser": {
+    "message": "This computer (browser voices, nothing is sent)"
+  },
+  "online_provider_online": {
+    "message": "Online voice server (text is sent to it)"
+  },
+  "online_endpoint": {
+    "message": "Voice server address (https)"
+  },
+  "online_voice": {
+    "message": "Voice name on the server"
+  },
+  "online_key": {
+    "message": "API key (optional, stored on this computer only)"
+  },
+  "online_consent": {
+    "message": "I understand that the text I read will be sent to this server."
+  },
+  "online_save": {
+    "message": "Save and allow this server"
+  },
+  "online_turn_off": {
+    "message": "Turn off and forget the server"
+  },
+  "online_needs_consent": {
+    "message": "Tick the box to confirm that text will be sent to the server."
+  },
+  "online_needs_https": {
+    "message": "The server address must start with https://"
+  },
+  "online_permission_denied": {
+    "message": "The server was not allowed. Online voices stay off."
+  },
+  "online_saved": {
+    "message": "Saved. Online voice is on."
+  },
+  "online_off_done": {
+    "message": "Online voice is off and the server is forgotten."
+  }
+}
