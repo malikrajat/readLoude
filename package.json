@@ -47,6 +47,7 @@
     "format": "biome format --write .",
     "format:check": "biome format .",
     "test": "node scripts/test.js",
+    "test:browser": "node scripts/test-browser.js",
     "check": "node scripts/verify.js",
     "check:listing": "node scripts/check-listing.js",
     "build": "node scripts/build.js",
@@ -59,7 +60,8 @@
     "release": "npm run ci && npm run build",
     "icons": "python tools/generate-icons.py",
     "store-assets": "python tools/generate-store-assets.py",
-    "assets": "npm run icons && npm run store-assets"
+    "assets": "npm run icons && npm run store-assets",
+    "test:extension": "node scripts/test-extension.js"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.14"

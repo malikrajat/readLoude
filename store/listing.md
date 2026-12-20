@@ -57,7 +57,7 @@ WHO IT HELPS
 
 PRIVACY, IN PLAIN WORDS
 
-There is no account, no advertising and no analytics. The text of a page is turned into audio by the text to speech engine built into Chrome, on your own device, and is never uploaded. Your voice, speed and pitch are stored in your browser profile so the extension can remember them; they contain nothing personal. Full details are in the privacy policy.
+There is no account, no advertising and no analytics. By default, the text of a page is turned into audio by the text to speech engine built into Chrome, on your own device, and is never uploaded. An optional online voice server, off by default, sends the text of the part being read to a server the user enters. Your voice, speed and pitch are stored in your browser profile so the extension can remember them; they contain nothing personal. Full details are in the privacy policy.
 
 GOOD TO KNOW
 
@@ -95,7 +95,7 @@ Screenshot captions (shown in some store surfaces):
 2. Follow along, word by word — the marker moves with the voice.
 3. Your voice, your speed — pick any voice installed in Chrome.
 4. Keeps your place — reading pauses when you switch tabs.
-5. Nothing leaves your browser — works without a connection, no account needed.
+5. Private by default — works without a connection, no account needed. Online voices are optional and off.
 
 ## Keyword map
 
@@ -156,13 +156,14 @@ Chrome - and to mark the word being spoken.
 | --- | --- |
 | `activeTab` | Acts on the tab the user is looking at, and covers pages that are not yet covered by host permissions. Never used in the background. |
 | `scripting` | Injects the reading and highlighting code into the page the user asked to read, and reads the user's current text selection so it can be spoken. |
-| `storage` | Stores only the user's own preferences (voice name, speed, pitch) so they are remembered. Nothing else is stored. |
-| Host permission `<all_urls>` | The extension must be able to read the text of whatever page the user asks it to read. The text is processed by the browser's local speech engine and is never transmitted. |
+| `storage` | Stores the user's preferences (voice, speed, pitch and other options), reading positions and the reading queue on the user's device so they are remembered. None of it is sent anywhere. |
+| Host permission `<all_urls>` | The extension must be able to read the text of whatever page the user asks it to read. By default the text is processed by the browser's local speech engine and is never transmitted. |
+| `contextMenus` | Adds a "Read Aloud" submenu to the right-click menu: read the selection or the page, pause or resume, stop, and add the page to the reading queue. |
 
 ### Remote code
 
 ```
-No. All logic is contained in the uploaded package. No script, module or
+No. All logic is contained in the uploaded package. The bundled PDF reader (pdf.js, Apache-2.0) is included in the package and runs locally. No script, module or
 WebAssembly file is loaded from outside the extension, and it uses neither
 eval() nor new Function().
 ```

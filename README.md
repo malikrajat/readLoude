@@ -277,7 +277,7 @@ Settings are saved automatically (with a short debounce, so dragging a slider do
 | <img src="./store/screenshot-2-word-highlight.png" width="420" alt="Word-by-word highlight screenshot"> | **Follow along, word by word** — the marker moves with the voice, so you never lose your place. |
 | <img src="./store/screenshot-3-voice-controls.png" width="420" alt="Voice controls screenshot"> | **Your voice, your speed** — pick any voice installed in Chrome and tune speed and pitch. |
 | <img src="./store/screenshot-4-pauses-on-tab-switch.png" width="420" alt="Pauses on tab switch screenshot"> | **Keeps your place** — reading pauses when you switch tabs and continues when you return. |
-| <img src="./store/screenshot-5-private-offline.png" width="420" alt="Private and offline screenshot"> | **Nothing leaves your browser** — works without a connection and needs no account. |
+| <img src="./store/screenshot-5-private-offline.png" width="420" alt="Private and offline screenshot"> | **Private by default** — works without a connection and needs no account. |
 
 All store images are 1280×800, 24-bit PNG without transparency, and `npm run check:listing` verifies their dimensions and colour type. Regenerate them with `npm run assets`.
 
@@ -397,7 +397,7 @@ The text you selected, if there is a selection. When nothing is selected it look
 <details>
 <summary><strong>Does it send page text anywhere?</strong></summary>
 
-**No.** The extension has no server, no account, no analytics and no advertising. Page text is handed to Chrome's built-in `speechSynthesis` engine and converted to audio on your device. It is held in memory only while reading and is never written to disk or transmitted. See [PRIVACY.md](./PRIVACY.md).
+**No.** The extension has no server, no account, no analytics and no advertising. Page text is handed to Chrome's built-in `speechSynthesis` engine and converted to audio on your device. It is held in memory only while reading and is never written to disk. By default it is never transmitted; the optional online voice server (off by default) sends the text of the part being read to a server you enter. See [PRIVACY.md](./PRIVACY.md).
 
 </details>
 
@@ -418,7 +418,7 @@ Word highlighting depends on the voice firing `boundary` events. Local voices do
 <details>
 <summary><strong>Does it work offline?</strong></summary>
 
-Yes, with a local voice. The extension itself makes no network requests. Chrome's online voices may fetch voice data from Google; that request is made by Chrome, not by this extension, and is covered by Google's privacy policy. A page still has to be available offline, of course — for local files, enable **Allow access to file URLs**.
+Yes, with a local voice. The extension makes no network requests unless you turn on the optional online voice server. Chrome's online voices may fetch voice data from Google; that request is made by Chrome, not by this extension, and is covered by Google's privacy policy. A page still has to be available offline, of course — for local files, enable **Allow access to file URLs**.
 
 </details>
 
@@ -857,7 +857,7 @@ BRANCH-RULES.md                 Which branches and tags may run the workflows
 | `scripting` | Injects the reading/highlighting script and reads your current selection. |
 | `storage` | Remembers voice, speed and pitch. |
 
-Nothing is collected or uploaded. Page text is passed to Chrome's own `speechSynthesis` engine and never leaves your device. The content script runs in the isolated world, makes no network requests, and keeps only the most recent selection in memory so the toolbar button works instantly. See [PRIVACY.md](./PRIVACY.md).
+Nothing is collected. By default page text is passed to Chrome's own `speechSynthesis` engine and never leaves your device; only the optional online voice server (off by default, set up by you) sends the text of the part being read. The content script runs in the isolated world, makes no network requests unless that server is enabled, and keeps only the most recent selection in memory so the toolbar button works instantly. See [PRIVACY.md](./PRIVACY.md).
 
 ---
 

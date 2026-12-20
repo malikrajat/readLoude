@@ -1,0 +1,437 @@
+{
+  "app_name": {
+    "message": "ज़ोर से पढ़ें"
+  },
+  "subtitle": {
+    "message": "किसी पेज पर टेक्स्ट चुनें (या कोई लेख खोलें), फिर पढ़ें दबाएँ।"
+  },
+  "read": {
+    "message": "पढ़ें"
+  },
+  "pause": {
+    "message": "रोकें"
+  },
+  "resume": {
+    "message": "जारी रखें"
+  },
+  "stop": {
+    "message": "बंद करें"
+  },
+  "skip_prev_sentence": {
+    "message": "पिछला वाक्य"
+  },
+  "skip_next_sentence": {
+    "message": "अगला वाक्य"
+  },
+  "skip_prev_paragraph": {
+    "message": "पिछला अनुच्छेद"
+  },
+  "skip_next_paragraph": {
+    "message": "अगला अनुच्छेद"
+  },
+  "continue_from": {
+    "message": "{percent}% से जारी रखें"
+  },
+  "status_reading": {
+    "message": "पढ़ा जा रहा है..."
+  },
+  "status_paused": {
+    "message": "रुका हुआ"
+  },
+  "status_stopped": {
+    "message": "बंद"
+  },
+  "time_left": {
+    "message": "लगभग {minutes} मिनट बाकी"
+  },
+  "voice_label": {
+    "message": "आवाज़"
+  },
+  "voice_default": {
+    "message": "ब्राउज़र की डिफ़ॉल्ट आवाज़"
+  },
+  "voice_online_warning": {
+    "message": "यह ऑनलाइन आवाज़ है: शब्दों की हाइलाइटिंग काम नहीं करेगी और लंबा टेक्स्ट जल्दी रुक सकता है। \"(online)\" के बिना आवाज़ की सलाह दी जाती है।"
+  },
+  "preview": {
+    "message": "सुनें"
+  },
+  "preview_text": {
+    "message": "यह इस आवाज़ का नमूना है।"
+  },
+  "speed_label": {
+    "message": "गति"
+  },
+  "pitch_label": {
+    "message": "पिच"
+  },
+  "presets": {
+    "message": "प्रीसेट"
+  },
+  "preset_slow": {
+    "message": "धीमा"
+  },
+  "preset_normal": {
+    "message": "सामान्य"
+  },
+  "preset_fast": {
+    "message": "तेज़"
+  },
+  "reading_options": {
+    "message": "पढ़ने के विकल्प"
+  },
+  "reader_mode": {
+    "message": "लेखों में मेन्यू, विज्ञापन और टिप्पणियाँ छोड़ें"
+  },
+  "highlight_style": {
+    "message": "हाइलाइट शैली"
+  },
+  "highlight_box": {
+    "message": "बॉक्स"
+  },
+  "highlight_underline": {
+    "message": "अंडरलाइन"
+  },
+  "highlight_contrast": {
+    "message": "उच्च कंट्रास्ट"
+  },
+  "highlight_off": {
+    "message": "कोई हाइलाइट नहीं"
+  },
+  "mini_player_option": {
+    "message": "मिनी प्लेयर दिखाएँ"
+  },
+  "sleep_timer": {
+    "message": "स्लीप टाइमर"
+  },
+  "sleep_off": {
+    "message": "बंद"
+  },
+  "sleep_15": {
+    "message": "15 मिनट"
+  },
+  "sleep_30": {
+    "message": "30 मिनट"
+  },
+  "sleep_60": {
+    "message": "60 मिनट"
+  },
+  "site_label": {
+    "message": "यह साइट"
+  },
+  "site_save": {
+    "message": "इस साइट के लिए सहेजें"
+  },
+  "site_reset": {
+    "message": "इस साइट के लिए रीसेट करें"
+  },
+  "site_saved_note": {
+    "message": "इस साइट की सहेजी हुई सेटिंग्स इस्तेमाल हो रही हैं।"
+  },
+  "options_link": {
+    "message": "और सेटिंग्स"
+  },
+  "footer_pauses": {
+    "message": "टैब बदलने पर पढ़ना अपने-आप रुक जाता है।"
+  },
+  "footer_shortcuts": {
+    "message": "शॉर्टकट: Alt+Shift+R यह पैनल खोलता है, Alt+Shift+Y चुना हुआ टेक्स्ट पढ़ता है, Alt+Shift+P रोकता या जारी रखता है, Alt+Shift+S बंद करता है।"
+  },
+  "no_active_tab": {
+    "message": "कोई सक्रिय टैब नहीं मिला।"
+  },
+  "voice_switched": {
+    "message": "इस पेज को {language} में {voice} के साथ पढ़ा जा रहा है।"
+  },
+  "menu_read_selection": {
+    "message": "चुना हुआ टेक्स्ट ज़ोर से पढ़ें"
+  },
+  "about_title": {
+    "message": "डेवलपर के बारे में"
+  },
+  "about_work": {
+    "message": "उनके कुछ काम:"
+  },
+  "status_ready": {
+    "message": "तैयार"
+  },
+  "section_voice": {
+    "message": "आवाज़ और गति"
+  },
+  "section_files": {
+    "message": "सूची और फ़ाइलें"
+  },
+  "section_move": {
+    "message": "आगे-पीछे जाएँ"
+  },
+  "footer_menu": {
+    "message": "ज़्यादा विकल्पों के लिए पेज पर राइट-क्लिक करें: पूरा पेज पढ़ें, सूची में जोड़ें, और भी।"
+  },
+  "menu_read_page": {
+    "message": "यह पेज ज़ोर से पढ़ें"
+  },
+  "menu_toggle": {
+    "message": "पढ़ना रोकें या फिर शुरू करें"
+  },
+  "menu_stop": {
+    "message": "पढ़ना बंद करें"
+  },
+  "menu_queue": {
+    "message": "इस पेज को पढ़ने की सूची में जोड़ें"
+  },
+  "nothing_reading": {
+    "message": "अभी कुछ नहीं पढ़ा जा रहा है।"
+  },
+  "select_text_first": {
+    "message": "पहले पेज पर कुछ टेक्स्ट चुनें।"
+  },
+  "mini_player_label": {
+    "message": "ज़ोर से पढ़ें प्लेयर"
+  },
+  "mini_pause": {
+    "message": "रोकें"
+  },
+  "mini_previous": {
+    "message": "पिछला वाक्य"
+  },
+  "mini_next": {
+    "message": "अगला वाक्य"
+  },
+  "mini_stop": {
+    "message": "बंद करें"
+  },
+  "mini_close": {
+    "message": "प्लेयर बंद करें"
+  },
+  "mini_time_left": {
+    "message": "लगभग {minutes} मिनट बाकी"
+  },
+  "options_title": {
+    "message": "ज़ोर से पढ़ें की सेटिंग्स"
+  },
+  "options_defaults": {
+    "message": "डिफ़ॉल्ट सेटिंग्स"
+  },
+  "options_voice_languages": {
+    "message": "हर भाषा के लिए आवाज़"
+  },
+  "options_language_code": {
+    "message": "भाषा कोड, जैसे hi"
+  },
+  "options_add": {
+    "message": "जोड़ें"
+  },
+  "options_remove": {
+    "message": "हटाएँ"
+  },
+  "options_none": {
+    "message": "अभी कुछ नहीं।"
+  },
+  "options_sites": {
+    "message": "अपनी सेटिंग्स वाली साइटें"
+  },
+  "options_clear_sites": {
+    "message": "सभी साइटों की सेटिंग्स हटाएँ"
+  },
+  "options_confirm_clear": {
+    "message": "सभी साइटों की सहेजी हुई सेटिंग्स हटाएँ?"
+  },
+  "options_export": {
+    "message": "सेटिंग्स निर्यात करें"
+  },
+  "options_import": {
+    "message": "सेटिंग्स आयात करें"
+  },
+  "options_saved": {
+    "message": "सहेजा गया।"
+  },
+  "options_imported": {
+    "message": "सेटिंग्स आयात हो गईं।"
+  },
+  "options_import_failed": {
+    "message": "यह फ़ाइल आयात नहीं हो सकी।"
+  },
+  "extension_name": {
+    "message": "हाइलाइट के साथ ज़ोर से पढ़ें"
+  },
+  "extension_description": {
+    "message": "कोई भी पेज या चुना हुआ टेक्स्ट शब्द-दर-शब्द हाइलाइट के साथ ज़ोर से पढ़ें। टैब बदलने पर रुक जाता है और बिना इंटरनेट के चलता है।"
+  },
+  "cmd_open_popup": {
+    "message": "ज़ोर से पढ़ें पैनल खोलें"
+  },
+  "cmd_read_selection": {
+    "message": "चुना हुआ टेक्स्ट ज़ोर से पढ़ें"
+  },
+  "cmd_toggle_pause": {
+    "message": "पढ़ना रोकें या जारी रखें"
+  },
+  "cmd_stop_reading": {
+    "message": "पढ़ना बंद करें"
+  },
+  "cmd_speed_up": {
+    "message": "तेज़ पढ़ें"
+  },
+  "cmd_speed_down": {
+    "message": "धीरे पढ़ें"
+  },
+  "preview_failed": {
+    "message": "यह आवाज़ यहाँ नहीं चलाई जा सकी।"
+  },
+  "reader_title": {
+    "message": "ज़ोर से पढ़ें रीडर"
+  },
+  "reader_queue_title": {
+    "message": "कतार"
+  },
+  "reader_queue_empty": {
+    "message": "कतार खाली है। पॉपअप से पेज जोड़ें।"
+  },
+  "reader_start": {
+    "message": "शुरू करें"
+  },
+  "reader_next": {
+    "message": "अगला आइटम"
+  },
+  "reader_export_title": {
+    "message": "निर्यात"
+  },
+  "reader_export_transcript": {
+    "message": "ट्रांसक्रिप्ट निर्यात करें"
+  },
+  "reader_export_audio": {
+    "message": "ऑडियो निर्यात करें"
+  },
+  "reader_audio_note": {
+    "message": "ऑडियो निर्यात के लिए ऑनलाइन आवाज़ चाहिए (सेटिंग्स देखें)। स्थानीय आवाज़ें ऑडियो के रूप में सहेजी नहीं जा सकतीं।"
+  },
+  "reader_speech_error": {
+    "message": "पढ़ना बंद: {error}"
+  },
+  "reader_online_unreachable": {
+    "message": "ऑनलाइन आवाज़ तक पहुँच नहीं हो सकी।"
+  },
+  "reader_audio_error": {
+    "message": "ऑनलाइन आवाज़ का ऑडियो नहीं चल सका।"
+  },
+  "reader_loading": {
+    "message": "लोड हो रहा है..."
+  },
+  "reader_open_error": {
+    "message": "यह पेज नहीं खुल सका: {error}"
+  },
+  "reader_no_text": {
+    "message": "इस पेज पर कोई टेक्स्ट नहीं मिला।"
+  },
+  "reader_done": {
+    "message": "पूरा हुआ।"
+  },
+  "reader_progress": {
+    "message": "{title} पढ़ा जा रहा है: {percent}%"
+  },
+  "reader_stopped": {
+    "message": "बंद किया गया।"
+  },
+  "reader_transcript_saved": {
+    "message": "ट्रांसक्रिप्ट सहेजी गई।"
+  },
+  "reader_audio_progress": {
+    "message": "ऑडियो तैयार हो रहा है, भाग {part} / {total}..."
+  },
+  "reader_audio_mp3_only": {
+    "message": "ऑडियो निर्यात उन वॉयस सर्वर के साथ चलता है जो MP3 भेजते हैं।"
+  },
+  "reader_audio_saved": {
+    "message": "ऑडियो सहेजा गया।"
+  },
+  "reader_queue_note": {
+    "message": "कतार एक-एक करके पढ़ी जा रही है।"
+  },
+  "reader_no_source": {
+    "message": "पढ़ने के लिए कुछ नहीं है। पॉपअप से यह पेज खोलें।"
+  },
+  "reader_ready": {
+    "message": "शुरू करने के लिए शुरू करें दबाएँ।"
+  },
+  "export_format_md": {
+    "message": "Markdown (.md)"
+  },
+  "export_format_txt": {
+    "message": "सादा टेक्स्ट (.txt)"
+  },
+  "queue_add": {
+    "message": "पेज कतार में जोड़ें"
+  },
+  "queue_open": {
+    "message": "कतार रीडर खोलें"
+  },
+  "queue_count": {
+    "message": "कतार में {count}"
+  },
+  "queue_added": {
+    "message": "कतार में जोड़ा गया।"
+  },
+  "queue_exists": {
+    "message": "यह पेज पहले से कतार में है।"
+  },
+  "pdf_open": {
+    "message": "यह PDF पढ़ें"
+  },
+  "export_transcript": {
+    "message": "ट्रांसक्रिप्ट निर्यात करें"
+  },
+  "popup_transcript_saved": {
+    "message": "ट्रांसक्रिप्ट सहेजी गई।"
+  },
+  "popup_no_text": {
+    "message": "पहले कुछ टेक्स्ट चुनें, या कोई लेख खोलें।"
+  },
+  "online_title": {
+    "message": "ऑनलाइन आवाज़ (वैकल्पिक)"
+  },
+  "online_text": {
+    "message": "डिफ़ॉल्ट रूप से बंद। चालू होने पर पढ़े जा रहे हिस्से का टेक्स्ट नीचे दिए वॉयस सर्वर को भेजा जाता है और ऑडियो वापस आता है। किसी और पते पर कुछ नहीं भेजा जाता।"
+  },
+  "online_provider_label": {
+    "message": "आवाज़ का स्रोत"
+  },
+  "online_provider_browser": {
+    "message": "यह कंप्यूटर (ब्राउज़र आवाज़ें, कुछ नहीं भेजा जाता)"
+  },
+  "online_provider_online": {
+    "message": "ऑनलाइन वॉयस सर्वर (टेक्स्ट उसे भेजा जाता है)"
+  },
+  "online_endpoint": {
+    "message": "वॉयस सर्वर का पता (https)"
+  },
+  "online_voice": {
+    "message": "सर्वर पर आवाज़ का नाम"
+  },
+  "online_key": {
+    "message": "API key (वैकल्पिक, केवल इसी कंप्यूटर पर सहेजी जाती है)"
+  },
+  "online_consent": {
+    "message": "मैं समझता/समझती हूँ कि जो टेक्स्ट मैं पढ़ूँगा/पढ़ूँगी वह इस सर्वर को भेजा जाएगा।"
+  },
+  "online_save": {
+    "message": "सहेजें और इस सर्वर की अनुमति दें"
+  },
+  "online_turn_off": {
+    "message": "बंद करें और सर्वर भूल जाएँ"
+  },
+  "online_needs_consent": {
+    "message": "पुष्टि के लिए बॉक्स चुनें कि टेक्स्ट सर्वर को भेजा जाएगा।"
+  },
+  "online_needs_https": {
+    "message": "सर्वर का पता https:// से शुरू होना चाहिए"
+  },
+  "online_permission_denied": {
+    "message": "सर्वर की अनुमति नहीं मिली। ऑनलाइन आवाज़ें बंद रहेंगी।"
+  },
+  "online_saved": {
+    "message": "सहेजा गया। ऑनलाइन आवाज़ चालू है।"
+  },
+  "online_off_done": {
+    "message": "ऑनलाइन आवाज़ बंद है और सर्वर भूल गया है।"
+  }
+}

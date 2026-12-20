@@ -119,6 +119,30 @@ function collectJsFiles(manifest) {
     }
   }
 
+  // Scripts referenced by the reader page
+  if (exists('reader.html')) {
+    for (const match of read('reader.html').matchAll(/<script[^>]*src=["']([^"']+)["']/gi)) {
+      files.add(match[1]);
+    }
+  }
+
+  // Scripts referenced by the options page
+  const options = manifest.options_ui?.page;
+  if (options && exists(options)) {
+    for (const match of read(options).matchAll(/<script[^>]*src=["']([^"']+)["']/gi)) {
+      files.add(match[1]);
+    }
+  }
+
+  // Scripts a worker loads with importScripts()
+  if (manifest.background?.service_worker && exists(manifest.background.service_worker)) {
+    for (const call of read(manifest.background.service_worker).matchAll(
+      /importScripts\(([^)]*)\)/g
+    )) {
+      for (const quoted of call[1].matchAll(/["']([^"']+)["']/g)) files.add(quoted[1]);
+    }
+  }
+
   return Array.from(files).filter((file) => file.endsWith('.js'));
 }
 

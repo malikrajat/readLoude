@@ -2,48 +2,169 @@
    Everything is namespaced with .read-aloud-* / #read-aloud-* so that no page
    style can leak in and nothing of the page is changed. */
 
-/* Word/selection highlight box drawn while reading */
+/* Word highlight. One element is moved and resized between words; the
+   transition makes it glide instead of jumping. Translucent, so the word
+   underneath stays readable. */
 #read-aloud-floating-highlight {
-  position: absolute !important;
-  pointer-events: none !important;
-  z-index: 2147483646 !important;
-  background-color: rgba(59, 130, 246, 0.25) !important;
-  border-bottom: 2px solid #3b82f6 !important;
-  border-radius: 2px !important;
-  box-shadow: 0 2px 5px rgba(59, 130, 246, 0.15) !important;
+  box-sizing: border-box !important;
+  border-radius: 6px !important;
+  background-color: rgba(79, 70, 229, 0.2) !important;
+  box-shadow:
+    0 0 0 1px rgba(79, 70, 229, 0.3),
+    0 6px 16px -8px rgba(79, 70, 229, 0.5) !important;
   transition:
-    left 0.1s ease-out,
-    top 0.1s ease-out,
-    width 0.1s ease-out,
-    height 0.1s ease-out !important;
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 220ms ease,
+    box-shadow 220ms ease !important;
+  will-change: transform, width, height;
 }
 
-/* Used when the selected voice cannot report word boundaries */
-.read-aloud-highlight-box {
-  background-color: rgba(59, 130, 246, 0.15) !important;
-  border: 1px solid rgba(59, 130, 246, 0.5) !important;
-  border-radius: 3px !important;
+/* Fades in once, when a reading starts */
+#read-aloud-floating-highlight.read-aloud-highlight-enter {
+  animation: read-aloud-highlight-in 220ms ease-out both !important;
+}
+
+@keyframes read-aloud-highlight-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Highlight styles chosen in the popup or the options page */
+#read-aloud-floating-highlight.read-aloud-style-underline {
+  background-color: transparent !important;
+  background-image: linear-gradient(
+    transparent 62%,
+    rgba(79, 70, 229, 0.55) 62%,
+    rgba(79, 70, 229, 0.55) 92%,
+    transparent 92%
+  ) !important;
   box-shadow: none !important;
+  border-radius: 0 !important;
 }
 
-/* Highlight spans (kept for pages where a range is wrapped directly) */
-.read-aloud-highlight {
-  background-color: #ffeb3b !important;
-  color: #000 !important;
-  padding: 3px 5px !important;
-  border-radius: 4px !important;
-  font-weight: bold !important;
-  transition: background-color 0.2s ease !important;
-  box-shadow: 0 0 10px rgba(255, 235, 59, 0.8) !important;
-  border: 2px solid #ffc107 !important;
-  display: inline !important;
-  position: relative !important;
-  z-index: 2147483646 !important;
+#read-aloud-floating-highlight.read-aloud-style-contrast {
+  background-color: rgba(250, 204, 21, 0.6) !important;
+  box-shadow: none !important;
+  border-radius: 3px !important;
 }
 
-/* Hidden marker that tells the highlighter where the reading started */
-#read-aloud-selection-marker {
-  display: none !important;
+/* Used when the selected voice cannot report word boundaries: the whole
+   reading position is outlined rather than one word. */
+#read-aloud-floating-highlight.read-aloud-highlight-box {
+  background-color: rgba(79, 70, 229, 0.1) !important;
+  box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.35) !important;
+}
+
+/* Mini player: a compact floating bar that stays out of the way of the page */
+#read-aloud-mini-player {
+  position: fixed !important;
+  right: 18px !important;
+  bottom: 18px !important;
+  z-index: 2147483647 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  max-width: min(440px, 92vw) !important;
+  padding: 6px 8px 6px 10px !important;
+  border-radius: 16px !important;
+  background-color: rgba(15, 23, 42, 0.94) !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  box-shadow:
+    0 18px 40px -12px rgba(15, 23, 42, 0.55),
+    0 2px 6px rgba(15, 23, 42, 0.25) !important;
+  color: #f8fafc !important;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif !important;
+  font-size: 13px !important;
+  line-height: 1.2 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  animation: read-aloud-player-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both !important;
+}
+
+@keyframes read-aloud-player-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#read-aloud-mini-player button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 999px !important;
+  background-color: transparent !important;
+  color: #e2e8f0 !important;
+  font: inherit !important;
+  font-size: 15px !important;
+  cursor: pointer !important;
+  transition:
+    background-color 150ms ease,
+    transform 150ms ease !important;
+}
+
+#read-aloud-mini-player button:hover {
+  background-color: rgba(148, 163, 184, 0.2) !important;
+}
+
+#read-aloud-mini-player button:active {
+  transform: scale(0.92) !important;
+}
+
+#read-aloud-mini-player button.read-aloud-mini-primary {
+  background-color: #4f46e5 !important;
+  color: #ffffff !important;
+  width: 36px !important;
+}
+
+#read-aloud-mini-player button.read-aloud-mini-primary:hover {
+  background-color: #4338ca !important;
+}
+
+#read-aloud-mini-player button:focus-visible {
+  outline: 2px solid #a5b4fc !important;
+  outline-offset: 2px !important;
+}
+
+#read-aloud-mini-player .read-aloud-mini-bar {
+  width: 96px !important;
+  height: 4px !important;
+  margin: 0 6px !important;
+  border-radius: 2px !important;
+  background-color: rgba(148, 163, 184, 0.3) !important;
+  overflow: hidden !important;
+}
+
+#read-aloud-mini-player .read-aloud-mini-fill {
+  width: 0 !important;
+  height: 100% !important;
+  border-radius: 2px !important;
+  background: linear-gradient(90deg, #818cf8, #4f46e5) !important;
+  transition: width 240ms linear !important;
+}
+
+#read-aloud-mini-player .read-aloud-mini-time {
+  min-width: 0 !important;
+  margin: 0 6px 0 2px !important;
+  color: #cbd5e1 !important;
+  white-space: nowrap !important;
+  font-size: 12px !important;
+  font-variant-numeric: tabular-nums !important;
 }
 
 /* Non-blocking messages (errors, unsupported voices, ...) */
@@ -55,20 +176,20 @@
   z-index: 2147483647 !important;
   max-width: min(520px, 90vw) !important;
   padding: 12px 18px !important;
-  border-radius: 10px !important;
-  background-color: rgba(17, 24, 39, 0.95) !important;
+  border-radius: 12px !important;
+  background-color: rgba(15, 23, 42, 0.95) !important;
   color: #ffffff !important;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif !important;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif !important;
   font-size: 14px !important;
   font-weight: 500 !important;
   line-height: 1.4 !important;
   text-align: center !important;
   letter-spacing: normal !important;
   text-transform: none !important;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 16px 36px -12px rgba(15, 23, 42, 0.6) !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
   pointer-events: none !important;
-  animation: read-aloud-toast-in 0.18s ease-out !important;
+  animation: read-aloud-toast-in 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
 }
 
 @keyframes read-aloud-toast-in {
@@ -84,10 +205,16 @@
 
 /* Respect users who asked for less motion */
 @media (prefers-reduced-motion: reduce) {
-  #read-aloud-floating-highlight {
+  #read-aloud-floating-highlight,
+  #read-aloud-floating-highlight.read-aloud-highlight-enter {
     transition: none !important;
+    animation: none !important;
   }
+  #read-aloud-mini-player,
+  #read-aloud-mini-player button,
+  #read-aloud-mini-player .read-aloud-mini-fill,
   #read-aloud-toast {
+    transition: none !important;
     animation: none !important;
   }
 }
