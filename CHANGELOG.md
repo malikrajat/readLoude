@@ -4,6 +4,20 @@ All notable changes to this extension are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 the project uses [semantic versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Text that has already been read now stays tinted while the current word keeps
+  its indigo highlight box. The tint adapts to each text block's background —
+  including gradient colour stops — choosing a visible shade that preserves
+  WCAG AA text contrast, with an underlined fallback when no colour tint is
+  safe. It uses the CSS Custom Highlight API, so it covers paragraphs, inline
+  markup, captions and code blocks without changing the page DOM; images,
+  video and other non-text media are left untouched. It respects the "No
+  highlight" style and is cleared on stop, finish, error and when a new
+  reading starts.
+
 ## [1.0.0] - 2026-09-22
 
 First public release.

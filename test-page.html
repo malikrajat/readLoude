@@ -69,7 +69,9 @@
         </li>
         <li>
           <strong>Highlighting:</strong>
-          the blue box should follow the spoken word and stay in sync.
+          the blue box should follow the spoken word and stay in sync. Words already read should
+          stay tinted, separately from the current word, even on dark, coloured or gradient
+          backgrounds. Code blocks should be tinted too; images and video should stay untouched.
         </li>
         <li>
           <strong>Pause / Resume:</strong>
@@ -217,6 +219,27 @@
       This paragraph is editable. Reading from inside a contenteditable element should not break the
       page.
     </p>
+
+    <h2>11. Code and media</h2>
+    <p>The code block is text and should be read and tinted like a paragraph.</p>
+    <pre><code>function greet(name) {
+  return "Hello, " + name + "!";
+}</code></pre>
+    <figure>
+      <svg width="180" height="90" role="img" aria-label="A simple placeholder picture">
+        <rect width="180" height="90" rx="10" fill="#dbeafe" />
+        <circle cx="60" cy="45" r="24" fill="#4f46e5" />
+        <rect x="98" y="28" width="58" height="12" rx="6" fill="#60a5fa" />
+        <rect x="98" y="50" width="42" height="12" rx="6" fill="#93c5fd" />
+      </svg>
+      <figcaption>
+        This caption is text and should be read and tinted; the picture above it must stay
+        untouched.
+      </figcaption>
+    </figure>
+    <video controls width="240" aria-label="Sample video placeholder">
+      <track kind="captions" srclang="en" label="No dialogue" />
+    </video>
 
     <script>
       // Builds a genuinely long passage so the chunking path can be tested.

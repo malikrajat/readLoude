@@ -96,6 +96,44 @@ describe('normalizeSettings', () => {
       const pickDark = core.pickHighlightColor(darkText, lightPage, core.HIGHLIGHT_CANDIDATES);
       assert.ok(pickDark.ratio >= 4.5, 'dark text stays readable: ' + pickDark.ratio);
     });
+
+    it('chooses an already-read tint that stands out on light and dark pages', () => {
+      const darkText = { r: 15, g: 23, b: 42, a: 1 };
+      const lightText = { r: 248, g: 250, b: 252, a: 1 };
+      const whitePage = { r: 255, g: 255, b: 255, a: 1 };
+      const blackPage = { r: 0, g: 0, b: 0, a: 1 };
+
+      const onLight = core.pickReadHighlight(darkText, [whitePage]);
+      assert.equal(onLight.name, 'read-aloud-read');
+      assert.ok(onLight.visibility >= 1.2, 'visible on white: ' + onLight.visibility);
+      assert.ok(onLight.textContrast >= 4.5, 'text stays readable: ' + onLight.textContrast);
+
+      const onBlack = core.pickReadHighlight(lightText, [blackPage]);
+      assert.equal(onBlack.name, 'read-aloud-read-light');
+      assert.ok(onBlack.visibility >= 1.2, 'visible on black: ' + onBlack.visibility);
+      assert.ok(onBlack.textContrast >= 4.5, 'text stays readable: ' + onBlack.textContrast);
+      assert.ok(core.READ_HIGHLIGHT_NAMES.includes(core.READ_HIGHLIGHT_FALLBACK));
+    });
+
+    it('adapts to mid-tone and gradient backgrounds, and falls back when unsafe', () => {
+      const whiteText = { r: 255, g: 255, b: 255, a: 1 };
+      const slatePage = { r: 100, g: 116, b: 139, a: 1 };
+      const onSlate = core.pickReadHighlight(whiteText, [slatePage]);
+      assert.equal(onSlate.name, 'read-aloud-read-deep');
+      assert.ok(onSlate.visibility >= 1.2 && onSlate.textContrast >= 4.5);
+
+      const gradient = core.pickReadHighlight(whiteText, [
+        { r: 0, g: 0, b: 0, a: 1 },
+        { r: 30, g: 58, b: 138, a: 1 }
+      ]);
+      assert.equal(gradient.name, 'read-aloud-read-light');
+      assert.ok(gradient.visibility >= 1.2 && gradient.textContrast >= 4.5);
+
+      const unsafe = core.pickReadHighlight({ r: 156, g: 163, b: 175, a: 1 }, [
+        { r: 75, g: 85, b: 99, a: 1 }
+      ]);
+      assert.equal(unsafe, null, 'the caller switches to the underlined fallback');
+    });
   });
 
   it('keeps the speed steps in order', () => {
