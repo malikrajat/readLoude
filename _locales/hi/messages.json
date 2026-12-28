@@ -433,5 +433,17 @@
   },
   "online_off_done": {
     "message": "ऑनलाइन आवाज़ बंद है और सर्वर भूल गया है।"
+  },
+  "sponsor_github": {
+    "message": "GitHub पर सहयोग करें"
+  },
+  "sponsor_title": {
+    "message": "GitHub Sponsors को नए टैब में खोलें"
+  },
+  "options_support": {
+    "message": "इस प्रोजेक्ट का समर्थन करें"
+  },
+  "options_support_note": {
+    "message": "Read Aloud with Highlight मुफ़्त और ओपन सोर्स है। अगर यह आपके काम आता है, तो आप GitHub Sponsors पर इसके विकास का समर्थन कर सकते हैं।"
   }
 }

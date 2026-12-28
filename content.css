@@ -61,6 +61,37 @@
   box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.35) !important;
 }
 
+/* Text that has already been read. Painted by the CSS Custom Highlight API
+   behind the text nodes themselves, so the letters keep their own colour and
+   contrast, code blocks and inline markup work, and the page DOM is untouched.
+   content.js chooses the variant per text node from the page behind it:
+   the soft slate default on light pages, light tints on dark pages, a deeper
+   tint on mid-tone pages, and an underlined fallback when no tint can be
+   guaranteed to stand out (for example over a background image). */
+::highlight(read-aloud-read) {
+  background-color: rgba(100, 116, 139, 0.18) !important;
+}
+
+::highlight(read-aloud-read-light) {
+  background-color: rgba(148, 163, 184, 0.32) !important;
+}
+
+::highlight(read-aloud-read-deep) {
+  background-color: rgba(30, 41, 59, 0.26) !important;
+}
+
+::highlight(read-aloud-read-bright) {
+  background-color: rgba(226, 232, 240, 0.26) !important;
+}
+
+::highlight(read-aloud-read-underline) {
+  background-color: rgba(100, 116, 139, 0.18) !important;
+  text-decoration: underline !important;
+  text-decoration-color: currentColor !important;
+  text-decoration-thickness: 2px !important;
+  text-underline-offset: 2px !important;
+}
+
 /* Mini player: a compact floating bar that stays out of the way of the page */
 #read-aloud-mini-player {
   position: fixed !important;

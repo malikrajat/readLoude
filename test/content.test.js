@@ -319,6 +319,242 @@ describe('content script — highlighting', () => {
   });
 });
 
+describe('content script — already-read highlighting', () => {
+  it('tints only the text before the word being spoken', () => {
+    const harness = createContentHarness();
+    read(harness, PAGE_TEXT);
+    assert.equal(harness.readHighlight(), null, 'nothing is read before the first word');
+
+    harness.lastUtterance().onboundary({ name: 'word', charIndex: 6, charLength: 5 });
+
+    const ranges = harness.readHighlightRanges();
+    assert.equal(ranges.length, 1);
+    assert.equal(ranges[0].startNode, harness.pageTextNode);
+    assert.equal(ranges[0].startOffset, 0);
+    assert.equal(ranges[0].endNode, harness.pageTextNode);
+    assert.equal(ranges[0].endOffset, 6);
+    assert.notEqual(harness.highlight(), null, 'the current word keeps its own highlight');
+  });
+
+  it('extends the tint word by word with one range per text node', () => {
+    const harness = createContentHarness();
+    read(harness, PAGE_TEXT);
+    const utterance = harness.lastUtterance();
+    utterance.onboundary({ name: 'word', charIndex: 6, charLength: 5 });
+    utterance.onboundary({ name: 'word', charIndex: 12, charLength: 4 });
+
+    const ranges = harness.readHighlightRanges();
+    assert.equal(ranges.length, 1, 'a growing text node reuses its range');
+    assert.equal(ranges[0].endOffset, 12);
+  });
+
+  it('clears the tint on stop, finish and speech errors', () => {
+    const harness = createContentHarness();
+    read(harness, PAGE_TEXT);
+    harness.lastUtterance().onboundary({ name: 'word', charIndex: 6, charLength: 5 });
+    assert.notEqual(harness.readHighlight(), null);
+
+    harness.send({ action: 'stop' });
+    assert.equal(harness.readHighlight(), null);
+    assert.equal(harness.readHighlightRanges().length, 0);
+
+    read(harness, PAGE_TEXT);
+    harness.lastUtterance().onboundary({ name: 'word', charIndex: 6, charLength: 5 });
+    harness.lastUtterance().onend();
+    assert.equal(harness.readHighlight(), null);
+
+    read(harness, PAGE_TEXT);
+    harness.lastUtterance().onboundary({ name: 'word', charIndex: 6, charLength: 5 });
+    harness.lastUtterance().onerror({ error: 'network' });
+    assert.equal(harness.readHighlight(), null);
+  });
+
+  it('grows the tint on a forward skip and shrinks it on a backward skip', () => {
+    const text = 'First sentence here. Second one! Third?';
+    const harness = createContentHarness();
+    harness.useText(text);
+    const { response } = read(harness);
+    assert.equal(response.success, true);
+
+    const second = text.indexOf('Second');
+    const third = text.indexOf('Third');
+    harness.lastUtterance().onboundary({ name: 'word', charIndex: second, charLength: 6 });
+    assert.equal(harness.readHighlightRanges()[0].endOffset, second);
+
+    harness.send({ action: 'skip', unit: 'sentence', direction: 1 });
+    harness.flush(200);
+    assert.equal(harness.readHighlightRanges()[0].endOffset, third);
+
+    harness.send({ action: 'skip', unit: 'sentence', direction: -1 });
+    harness.flush(200);
+    assert.equal(harness.readHighlightRanges()[0].endOffset, second);
+  });
+
+  it('tints code and caption text while leaving media and the DOM untouched', () => {
+    const harness = createContentHarness();
+    const page = harness.useMixedMediaPage();
+    read(harness);
+
+    const wordStart = page.text.indexOf('text.');
+    harness.lastUtterance().onboundary({
+      name: 'word',
+      charIndex: wordStart,
+      charLength: 5
+    });
+
+    const ranges = harness.readHighlightRanges();
+    assert.equal(ranges.length, 3, 'one range per readable text node');
+    assert.equal(ranges[0].startNode, page.intro);
+    assert.equal(ranges[0].startOffset, 0);
+    assert.equal(ranges[0].endOffset, page.intro.textContent.length);
+    assert.equal(ranges[1].startNode, page.codeText);
+    assert.equal(ranges[1].startOffset, 0);
+    assert.equal(ranges[1].endOffset, page.codeText.textContent.length);
+    assert.equal(ranges[2].startNode, page.captionText);
+    assert.equal(ranges[2].startOffset, 0);
+    assert.equal(ranges[2].endOffset, page.captionText.textContent.indexOf('text.'));
+
+    // Images, video and code blocks are not wrapped or restructured.
+    assert.equal(page.image.parentNode, page.figure);
+    assert.equal(page.video.parentNode, page.root);
+    assert.equal(page.paragraph.children.length, 1);
+    assert.equal(page.code.children.length, 1);
+    assert.equal(page.figure.children.length, 2);
+  });
+
+  it('draws no already-read tint when highlighting is off', () => {
+    const harness = createContentHarness();
+    harness.select(PAGE_TEXT);
+    harness.send({ action: 'read', settings: { highlight: 'off' } });
+    harness.flush(200);
+    harness.lastUtterance().onboundary({ name: 'word', charIndex: 6, charLength: 5 });
+
+    assert.equal(harness.readHighlight(), null);
+  });
+
+  it('does not tint form-field text or text with no map on the page', () => {
+    const fieldHarness = createContentHarness();
+    fieldHarness.setActiveElement({
+      tagName: 'TEXTAREA',
+      value: 'Typed words here',
+      selectionStart: 0,
+      selectionEnd: 5
+    });
+    read(fieldHarness);
+    fieldHarness.lastUtterance().onboundary({ name: 'word', charIndex: 0, charLength: 5 });
+    assert.equal(fieldHarness.readHighlight(), null);
+
+    const missingHarness = createContentHarness();
+    read(missingHarness, 'This sentence is not present in the document.');
+    missingHarness.lastUtterance().onboundary({ name: 'word', charIndex: 0, charLength: 4 });
+    assert.equal(missingHarness.readHighlight(), null);
+  });
+
+  it('shows the saved part as already read when resuming an article', () => {
+    const harness = createContentHarness();
+    harness.useArticle(LONG_ARTICLE);
+    harness.clearSelection();
+    harness.send({ action: 'read', settings: {}, resumeFrom: 20 });
+
+    const ranges = harness.readHighlightRanges();
+    assert.equal(ranges.length, 1);
+    assert.equal(ranges[0].startOffset, 0);
+    assert.equal(ranges[0].endOffset, 20);
+  });
+
+  it('uses a light tint on a dark page instead of the invisible default', () => {
+    const harness = createContentHarness();
+    harness.setComputedStyle(harness.paragraph, {
+      color: 'rgb(248, 250, 252)',
+      backgroundColor: 'rgb(0, 0, 0)'
+    });
+    read(harness, PAGE_TEXT);
+    harness.lastUtterance().onboundary({ name: 'word', charIndex: 6, charLength: 5 });
+
+    assert.deepEqual(harness.readHighlightNames(), ['read-aloud-read-light']);
+    assert.equal(harness.readHighlightRanges('read-aloud-read-light').length, 1);
+    assert.equal(harness.readHighlight('read-aloud-read'), null);
+  });
+
+  it('reads gradient stops and picks a tint that stays visible across them', () => {
+    const harness = createContentHarness();
+    harness.setComputedStyle(harness.paragraph, {
+      color: 'rgb(255, 255, 255)',
+      backgroundImage: 'linear-gradient(rgb(0, 0, 0), rgb(30, 58, 138))'
+    });
+    read(harness, PAGE_TEXT);
+    harness.lastUtterance().onboundary({ name: 'word', charIndex: 6, charLength: 5 });
+
+    assert.ok(harness.readHighlightNames().includes('read-aloud-read-light'));
+    const ranges = harness.readHighlightRanges('read-aloud-read-light');
+    assert.equal(ranges.length, 1);
+    assert.equal(ranges[0].endOffset, 6);
+  });
+
+  it('uses a deeper tint when the page is close to the default highlight colour', () => {
+    const harness = createContentHarness();
+    harness.setComputedStyle(harness.paragraph, {
+      color: 'rgb(255, 255, 255)',
+      backgroundColor: 'rgb(100, 116, 139)'
+    });
+    read(harness, PAGE_TEXT);
+    harness.lastUtterance().onboundary({ name: 'word', charIndex: 6, charLength: 5 });
+
+    assert.deepEqual(harness.readHighlightNames(), ['read-aloud-read-deep']);
+    assert.equal(harness.readHighlightRanges('read-aloud-read-deep').length, 1);
+  });
+
+  it('falls back to an underlined tint when no colour tint is safe', () => {
+    const harness = createContentHarness();
+    harness.setComputedStyle(harness.paragraph, {
+      color: 'rgb(156, 163, 175)',
+      backgroundColor: 'rgb(75, 85, 99)'
+    });
+    read(harness, PAGE_TEXT);
+    harness.lastUtterance().onboundary({ name: 'word', charIndex: 6, charLength: 5 });
+
+    assert.deepEqual(harness.readHighlightNames(), ['read-aloud-read-underline']);
+    assert.equal(harness.readHighlightRanges('read-aloud-read-underline').length, 1);
+
+    const imageHarness = createContentHarness();
+    imageHarness.setComputedStyle(imageHarness.paragraph, {
+      color: 'rgb(15, 23, 42)',
+      backgroundImage: 'url("hero.png")'
+    });
+    read(imageHarness, PAGE_TEXT);
+    imageHarness.lastUtterance().onboundary({ name: 'word', charIndex: 6, charLength: 5 });
+    assert.ok(imageHarness.readHighlightNames().includes('read-aloud-read-underline'));
+  });
+
+  it('uses different tints for text blocks on different backgrounds', () => {
+    const harness = createContentHarness();
+    const page = harness.useMixedMediaPage();
+    harness.setComputedStyle(page.paragraph, {
+      color: 'rgb(15, 23, 42)',
+      backgroundColor: 'rgb(255, 255, 255)'
+    });
+    harness.setComputedStyle(page.code, {
+      color: 'rgb(248, 250, 252)',
+      backgroundColor: 'rgb(15, 23, 42)'
+    });
+    read(harness);
+
+    const wordStart = page.text.indexOf('text.');
+    harness.lastUtterance().onboundary({
+      name: 'word',
+      charIndex: wordStart,
+      charLength: 5
+    });
+
+    assert.deepEqual(harness.readHighlightNames().sort(), [
+      'read-aloud-read',
+      'read-aloud-read-light'
+    ]);
+    assert.equal(harness.readHighlightRanges('read-aloud-read').length, 2);
+    assert.equal(harness.readHighlightRanges('read-aloud-read-light').length, 1);
+  });
+});
+
 describe('content script — lifecycle', () => {
   it('ignores events from an utterance that was replaced', () => {
     const harness = createContentHarness();

@@ -127,6 +127,53 @@ function createContentHarness(options) {
     }
   };
 
+  // Minimal CSS Custom Highlight API, the way Chrome exposes it to content
+  // scripts. Tests can inspect the registered "read-aloud-read" highlight.
+  const highlightRegistry = new Map();
+  function FakeHighlight(...ranges) {
+    this.ranges = new Set(ranges);
+  }
+  FakeHighlight.prototype.add = function (range) {
+    this.ranges.add(range);
+    return this;
+  };
+  FakeHighlight.prototype.delete = function (range) {
+    return this.ranges.delete(range);
+  };
+  FakeHighlight.prototype.clear = function () {
+    this.ranges.clear();
+  };
+  FakeHighlight.prototype.has = function (range) {
+    return this.ranges.has(range);
+  };
+  FakeHighlight.prototype[Symbol.iterator] = function () {
+    return this.ranges[Symbol.iterator]();
+  };
+  Object.defineProperty(FakeHighlight.prototype, 'size', {
+    get() {
+      return this.ranges.size;
+    }
+  });
+  const CSS = {
+    highlights: {
+      set(name, highlight) {
+        highlightRegistry.set(name, highlight);
+      },
+      get(name) {
+        return highlightRegistry.get(name);
+      },
+      delete(name) {
+        return highlightRegistry.delete(name);
+      },
+      has(name) {
+        return highlightRegistry.has(name);
+      },
+      clear() {
+        highlightRegistry.clear();
+      }
+    }
+  };
+
   const { sandbox, logs } = createSandbox({
     setTimeout: timers.api.setTimeout,
     clearTimeout: timers.api.clearTimeout,
@@ -139,8 +186,23 @@ function createContentHarness(options) {
     location: { href: 'https://example.com/article' },
     URL,
     NodeFilter: { SHOW_TEXT: 4, FILTER_ACCEPT: 1, FILTER_REJECT: 2 },
+    CSS,
+    Highlight: FakeHighlight,
     chrome: chromeStub
   });
+
+  const computedStyles = new WeakMap();
+  const baseComputedStyle = {
+    display: 'block',
+    visibility: 'visible',
+    color: 'rgb(15, 23, 42)',
+    backgroundColor: 'rgba(0, 0, 0, 0)',
+    backgroundImage: 'none'
+  };
+  sandbox.window.getComputedStyle = (element) => {
+    const override = computedStyles.get(element) || {};
+    return Object.assign({}, baseComputedStyle, override);
+  };
 
   sandbox.window.getSelection = () => {
     const text = selectionText || '';
@@ -258,6 +320,75 @@ function createContentHarness(options) {
       selectionText = parts.join('');
       selectionNode = nodes;
       return nodes;
+    },
+
+    /** Replaces the text of the page's paragraph and selects all of it. */
+    useText(text) {
+      pageTextNode.textContent = text;
+      selectionText = text;
+      selectionNode = pageTextNode;
+    },
+
+    /**
+     * A page with a paragraph, a code block, an image with a caption and a
+     * video. Only the text nodes are readable; the media elements must stay
+     * untouched when text is highlighted.
+     */
+    useMixedMediaPage() {
+      const root = document.createElement('div');
+      document.body.appendChild(root);
+
+      const paragraph = document.createElement('p');
+      root.appendChild(paragraph);
+      const intro = document.createTextNode('Intro sentence. ');
+      intro.parentElement = paragraph;
+      paragraph.appendChild(intro);
+
+      const pre = document.createElement('pre');
+      root.appendChild(pre);
+      const code = document.createElement('code');
+      pre.appendChild(code);
+      const codeText = document.createTextNode('const answer = 42;');
+      codeText.parentElement = code;
+      code.appendChild(codeText);
+
+      const figure = document.createElement('figure');
+      root.appendChild(figure);
+      const image = document.createElement('img');
+      image.alt = 'A diagram';
+      figure.appendChild(image);
+      const caption = document.createElement('figcaption');
+      figure.appendChild(caption);
+      const captionText = document.createTextNode('Caption text.');
+      captionText.parentElement = caption;
+      caption.appendChild(captionText);
+
+      const video = document.createElement('video');
+      root.appendChild(video);
+
+      const nodes = [intro, codeText, captionText];
+      walkNodes = nodes;
+      selectionText = nodes.map((node) => node.textContent).join('');
+      selectionNode = nodes;
+      return {
+        root,
+        paragraph,
+        intro,
+        pre,
+        code,
+        codeText,
+        figure,
+        image,
+        caption,
+        captionText,
+        video,
+        text: selectionText
+      };
+    },
+
+    /** Sets the computed style values returned for one element. */
+    setComputedStyle(element, styles) {
+      computedStyles.set(element, Object.assign({}, computedStyles.get(element), styles));
     },
 
     /** Makes the page report that the user prefers reduced motion. */
@@ -400,6 +531,12 @@ function createContentHarness(options) {
     },
 
     highlight: () => document.getElementById('read-aloud-floating-highlight'),
+    readHighlight: (name) => highlightRegistry.get(name || 'read-aloud-read') || null,
+    readHighlightNames: () => Array.from(highlightRegistry.keys()),
+    readHighlightRanges: (name) => {
+      const highlight = highlightRegistry.get(name || 'read-aloud-read');
+      return highlight ? Array.from(highlight.ranges) : [];
+    },
     marker: () => document.getElementById('read-aloud-selection-marker'),
     toast: () => document.getElementById('read-aloud-toast'),
     miniPlayer: () => document.getElementById('read-aloud-mini-player'),

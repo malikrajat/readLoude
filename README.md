@@ -31,6 +31,7 @@
   <img src="https://img.shields.io/github/contributors/malikrajat/readLoude?color=blue" alt="Contributors">
   <img src="https://img.shields.io/github/commit-activity/m/malikrajat/readLoude" alt="Commit activity">
   <img src="https://img.shields.io/github/last-commit/malikrajat/readLoude" alt="Last commit">
+  <a href="https://github.com/sponsors/malikrajat"><img src="https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub"></a>
 </p>
 
 <div align="center">
@@ -42,7 +43,15 @@
     <a href="./docs/README.md">Documentation</a>
     •
     <a href="#screenshots">Screenshots</a>
+    •
+    <a href="https://github.com/sponsors/malikrajat">Sponsor</a>
   </h3>
+</div>
+
+<div align="center">
+  <a href="https://github.com/sponsors/malikrajat">
+    <img src="https://img.shields.io/badge/Sponsor_on_GitHub-%E2%9D%A4-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub" height="32">
+  </a>
 </div>
 
 <div align="center">
@@ -130,14 +139,15 @@ Then open `chrome://extensions`, turn on **Developer mode**, click **Load unpack
 4. Press Read. Use Pause and Stop at any time.
 ```
 
-Reading pauses on its own when you switch tabs and continues when you come back. Every spoken word is highlighted, and the page only scrolls when the next word would otherwise leave the screen.
+Reading pauses on its own when you switch tabs and continues when you come back. Every spoken word is highlighted, text that has already been read stays tinted, and the page only scrolls when the next word would otherwise leave the screen.
 
 ---
 
 ## Features
 
 - **Read a selection or the whole article.** If text is selected it is read; otherwise the extension detects the main article of the page using `<article>`/`<main>` containers and a paragraph-density fallback that skips navigation, headers, footers, sidebars and comment sections.
-- **Word-by-word highlighting.** The spoken text is mapped exactly onto the selection's text nodes, so the marker follows the audio even when the same sentence appears several times on the page.
+- **Word-by-word highlighting.** The spoken text is mapped exactly onto the selection's text nodes, so the marker follows the audio even when the same sentence appears several times on the page. Text that has already been read keeps an adaptive tint, separate from the indigo box on the current word, so progress is visible at a glance. Each text block's background (including gradient stops) is checked so the tint stays visible on light, dark, coloured and gradient pages without hurting text contrast, with an underlined fallback when no colour tint is safe.
+- **Already-read highlighting is text-only and DOM-safe.** It uses the CSS Custom Highlight API, so paragraphs, inline markup, captions and code blocks are tinted without wrapping or changing the page's DOM. Images, video and other non-text media are left untouched.
 - **Correct across inline markup.** A word split across `<strong>`, `<em>` or a link is highlighted as one word instead of being clamped to the first text node.
 - **Calm, forward-only scrolling.** A visible word never moves the page, downward scrolls anchor the word at 35% of the viewport, upward scrolls happen only when the word is completely off-screen, and `prefers-reduced-motion` switches to an instant jump.
 - **Pause, resume and stop** from the popup. Reading pauses when the tab becomes inactive and resumes when you return, but a pause you asked for is never auto-resumed.
@@ -153,7 +163,7 @@ Reading pauses on its own when you switch tabs and continues when you come back.
 - **Least privilege.** `activeTab`, `scripting`, `storage` and the `<all_urls>` host permission required to read the page you chose. No `tabs`, `cookies`, `history`, `webRequest` or `clipboardRead`.
 - **Isolated content script.** `"world": "ISOLATED"` means the extension cannot read or change the page's own JavaScript, and the page cannot call into the extension.
 - **Non-blocking feedback.** Errors appear as an `aria-live` message in the popup and a short on-page toast — never a blocking `alert()`.
-- **Reversible page changes.** At most one hidden marker and one highlight box are added while reading, and cleanup removes every trace even after a stale injection.
+- **Reversible page changes.** At most one hidden marker and one highlight box are added to the DOM while reading; the already-read tint lives in the browser's CSS highlight registry. Cleanup removes every trace even after a stale injection.
 - **Deterministic tests.** 145 unit and behaviour tests run on Node 20, 22 and 24 with the built-in `node:test` runner; the DOM and `chrome.*` APIs are supplied by a fake harness.
 - **Store-ready tooling.** `npm run verify` checks lint, manifest, MV3 CSP, icon dimensions, listing rules, contrast ratios and tests before a release.
 - **Zero runtime dependencies, no bundler.** The repository root is already a valid unpacked extension; the build only copies and zips the publishable files.
@@ -232,6 +242,7 @@ The popup footer reminds you that reading pauses when you switch tabs and that `
 
 - One hidden `<span id="read-aloud-selection-marker">` marks where the selection started; it is what maps speech offsets back to the page exactly.
 - A highlight box follows the word being spoken; it is removed when reading stops, finishes or errors.
+- Text already spoken is tinted through the CSS Custom Highlight API (`::highlight(...)`). `content.js` samples each text node's background, including gradient colour stops, and picks a tint variant that is visibly different from the background while keeping the text at WCAG AA contrast; if no tint is safe (for example over a background image), an underlined variant is used. It paints text nodes only — including code blocks and captions — while images, video and other non-text media are left unchanged. It is cleared with the other highlights on stop, finish or error.
 - A status toast reports runtime problems without freezing the tab, and it disappears on its own.
 - If a page rebuilds its DOM mid-reading, the extension rebuilds its offset map once and then falls back to a forward-only search. Playback is never dependent on the DOM, so the audio continues.
 
@@ -378,8 +389,8 @@ background.js  ──seeds default settings on install/update──▶  chrome.s
 3. **Build the map.** The selection's text nodes are recorded as `{ node, start, end, dataStart }` entries. Offsets in the spoken text map to exactly one place on the page, which is why repeated text no longer drags the highlight to an earlier copy.
 4. **Split long text.** Normal reads use a single utterance. Above 30,000 characters the text is split at `. `, `! `, `? ` or newline boundaries, then at a space, keeping every character and every offset.
 5. **Speak.** A 150 ms settle delay avoids Chrome dropping an utterance queued immediately after `cancel()`. A 10-second keep-alive interval works around Chrome stopping long speech at around 15 seconds.
-6. **Follow the voice.** `boundary` events report character offsets; the map turns each one into a highlight rectangle and, only when needed, a scroll plan.
-7. **Clean up.** Session tokens make callbacks from an older utterance no-ops; one helper clears every timer; every marker, highlight and toast is removed on stop, finish or error.
+6. **Follow the voice.** `boundary` events report character offsets; the map turns each one into a highlight rectangle, tints the text before it as already read through the CSS Custom Highlight API, and, only when needed, computes a scroll plan.
+7. **Clean up.** Session tokens make callbacks from an older utterance no-ops; one helper clears every timer; every marker, highlight, tint and toast is removed on stop, finish or error.
 
 The full audit, including the 24 fixed edge cases and what cannot be automated, is in [docs/code-review.md](./docs/code-review.md).
 
@@ -411,7 +422,7 @@ Chrome 111 or newer, which the manifest declares as `minimum_chrome_version`. Th
 <details>
 <summary><strong>Why does highlighting not work with some voices?</strong></summary>
 
-Word highlighting depends on the voice firing `boundary` events. Local voices do. Chrome's online voices do not, so the extension highlights the start of the selection instead and says so in the popup. Pick a voice whose name does not end with `(online)`.
+Word highlighting depends on the voice firing `boundary` events. Local voices do. Chrome's online voices do not, so the extension highlights the start of the selection instead and says so in the popup. The already-read tint also needs those boundary events. Pick a voice whose name does not end with `(online)`.
 
 </details>
 
@@ -843,6 +854,7 @@ biome.json                      Linter and formatter configuration
 test-page.html                  Manual test page with edge cases
 .github/workflows/ci.yml        Lint, manifest, listing, tests, build
 .github/workflows/release.yml   Tag check: verify, build, version match
+.github/FUNDING.yml             GitHub Sponsors button on the repository page
 BRANCH-RULES.md                 Which branches and tags may run the workflows
 ```
 
@@ -1023,6 +1035,16 @@ If **Read Aloud with Highlight** has helped you read, study or proofread with le
 
 If this extension has saved you time and made long pages easier to get through, **please consider giving it a star!**
 
+<p align="center">
+  <a href="https://github.com/sponsors/malikrajat">
+    <img src="https://img.shields.io/badge/Sponsor_on_GitHub-%E2%9D%A4-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub" height="36">
+  </a>
+</p>
+
+You can also support the project with a sponsorship through **GitHub Sponsors** — click the
+**❤ Sponsor** button above, the **Sponsor** button on the GitHub repository page, or the
+**Sponsor on GitHub** button inside the extension popup, settings page and reader.
+
 **Why star this repo?**
 
 - Help other people discover a lightweight, private accessibility tool
@@ -1101,6 +1123,8 @@ Special thanks to:
 
 ---
 
+
+
 ## Other Libraries
 
 ### UI Components
@@ -1116,7 +1140,7 @@ Special thanks to:
 | **@codewithrajat/rm-ng-typeahead** | Angular autocomplete/typeahead component with search suggestions and keyboard navigation        | [![npm](https://img.shields.io/npm/v/@codewithrajat/rm-ng-typeahead.svg)](https://www.npmjs.com/package/@codewithrajat/rm-ng-typeahead) |
 | **@codewithrajat/rm-ng-editor**    | Rich text editor component for Angular applications with customizable toolbar support           | [![npm](https://img.shields.io/npm/v/@codewithrajat/rm-ng-editor.svg)](https://www.npmjs.com/package/@codewithrajat/rm-ng-editor) |
 | **@codewithrajat/universal-document-viewer**    | Rich text editor component for Angular applications with customizable toolbar support           | [![npm](https://img.shields.io/npm/v/@codewithrajat/universal-document-viewer.svg)](https://www.npmjs.com/package/@codewithrajat/universal-document-viewer) |
-| **@codewithrajat/universal-player** | Framework-agnostic universal media player for video, audio, images and embeds. One headless TypeScript core, one `<universal-player>` web component and adapters for React, Vue, Angular, Svelte 4 and Svelte 5. Automatic engine selection across native, HLS, DASH, YouTube, Vimeo, generic embed and chunked playback. **Zero runtime dependencies, tree-shakeable, ESM-only** — built-in captions, quality, chapters, playlists, surveys, theming, i18n, keyboard shortcuts and WCAG 2.2 AA-oriented markup. |  [![npm](https://img.shields.io/badge/npm-0.0.1-blue?logo=npm)](https://www.npmjs.com/package/@codewithrajat/universal-player) |
+| **@codewithrajat/universal-player** | Framework-agnostic universal media player for video, audio, images and embeds. One headless TypeScript core, one `<universal-player>` web component and adapters for React, Vue, Angular, Svelte 4 and Svelte 5. Automatic engine selection across native, HLS, DASH, YouTube, Vimeo, generic embed and chunked playback. **Zero runtime dependencies, tree-shakeable, ESM-only** — built-in captions, quality, chapters, playlists, surveys, theming, i18n, keyboard shortcuts and WCAG 2.2 AA-oriented markup. |  [![npm](https://img.shields.io/badge/npm-1.0.0-blue?logo=npm)](https://www.npmjs.com/package/@codewithrajat/universal-player) |
 
 ---
 
@@ -1177,6 +1201,8 @@ Special thanks to:
 | **deepwork**  | Cross-platform productivity application for focus sessions and deep work tracking | [![Website](https://img.shields.io/badge/Website-deepwork.rajatmalik.dev-blue?logo=googlechrome&logoColor=white)](https://deepwork.rajatmalik.dev/) [![Web App](https://img.shields.io/badge/Web_App-app.deepwork.rajatmalik.dev-success?logo=googlechrome&logoColor=white)](https://app.deepwork.rajatmalik.dev/) [![GitHub](https://img.shields.io/badge/GitHub-Repository-blue?logo=github)](https://github.com/malikrajat/deepwork/releases) |
 | **JsSandbox** | Free, open-source desktop JavaScript playground that runs your code as you type. Node.js, sandboxed browser and hybrid runtimes, TypeScript/JSX, in-app npm and optional bring-your-own-key AI. No account, no telemetry. | [![Website](https://img.shields.io/badge/Website-jsandbox.rajatmalik.dev-blue?logo=googlechrome&logoColor=white)](https://jsandbox.rajatmalik.dev/) [![Download](https://img.shields.io/badge/Download-Windows-success?logo=windows&logoColor=white)](https://jsandbox.rajatmalik.dev/download.html) [![GitHub](https://img.shields.io/badge/GitHub-Repository-blue?logo=github)](https://github.com/malikrajat/JsSandbox) |
 | **Snapleaf** | Local-first screenshot studio for Windows 10/11. Press PrtSc, capture a rectangle, circle or freehand lasso, annotate inline or in a full studio editor, then copy, save or share via a local QR link. No account, no telemetry, MIT licensed. | [![Website](https://img.shields.io/badge/Website-snapleaf.rajatmalik.dev-blue?logo=googlechrome&logoColor=white)](https://snapleaf.rajatmalik.dev/) [![Download](https://img.shields.io/badge/Download-Windows_x64-success?logo=windows&logoColor=white)](https://github.com/malikrajat/snapleaf/releases/latest) [![GitHub](https://img.shields.io/badge/GitHub-Repository-blue?logo=github)](https://github.com/malikrajat/snapleaf) |
+| **AtlasGit** | Free, open-source, local-first visual Git workbench built with Rust, Tauri 2 and React 19. Multi-lane history map, three-pane Conflict Studio, interactive rebase, Gitflow and optional bring-your-own-key AI. No account needed. Windows and Linux, MIT licensed. | [![Website](https://img.shields.io/badge/Website-atlesgit.rajatmalik.dev-blue?logo=googlechrome&logoColor=white)](https://atlesgit.rajatmalik.dev/) [![Download](https://img.shields.io/badge/Download-Windows_%7C_Linux-success?logo=github&logoColor=white)](https://github.com/malikrajat/atlasgit/releases/latest) [![GitHub](https://img.shields.io/badge/GitHub-Repository-blue?logo=github)](https://github.com/malikrajat/atlasgit) |
+| **Kestrel** | Swift, lightweight file manager for Windows 11 and Linux, pairing File Explorer’s file-management power with Finder-style browsing. Seven views, tabs, Quick Look, tags, Smart Folders and fast indexed search. | [![Website](https://img.shields.io/badge/Website-kestrel.rajatmalik.dev-blue?logo=googlechrome&logoColor=white)](https://kestrel.rajatmalik.dev/) [![Download](https://img.shields.io/badge/Download-Windows_%7C_Linux-success?logo=github&logoColor=white)](https://github.com/malikrajat/kestrel/releases/latest) [![GitHub](https://img.shields.io/badge/GitHub-Repository-blue?logo=github)](https://github.com/malikrajat/kestrel) |
 | **HabitPilot** | Local-first health and habit tracking with consent-gated AI — Tauri v2 desktop app + React/PWA, on-device webcam chew counting, deterministic analytics, and a Fastify AI gateway | [![GitHub](https://img.shields.io/badge/GitHub-Repository-blue?logo=github)](https://github.com/malikrajat/HabitPilot-main/releases) |
 ---
 
@@ -1236,8 +1262,14 @@ Special thanks to:
 | **checkrolefit.rajatmalik.dev** | **Role Fit Analyzer** — privacy-first, frontend-only web app that scores a resume against one job posting (0–100, with matched, partial and missing requirements) and builds a truthful, job-specific LaTeX PDF in the browser. No account, no upload server. | [![Website](https://img.shields.io/badge/Website-checkrolefit.rajatmalik.dev-blue?logo=googlechrome&logoColor=white)](https://checkrolefit.rajatmalik.dev/) |
 | **jsandbox.rajatmalik.dev** | **JsSandbox** — free, open-source desktop JavaScript playground that runs your code as you type, with a download page for the Windows installer. | [![Website](https://img.shields.io/badge/Website-jsandbox.rajatmalik.dev-blue?logo=googlechrome&logoColor=white)](https://jsandbox.rajatmalik.dev/) |
 | **snapleaf.rajatmalik.dev** | **Snapleaf** — free, local-first screenshot studio for Windows 10/11 with inline and studio annotation, auto-numbered steps, pixelate redaction and QR sharing. No account, no telemetry, MIT licensed. | [![Website](https://img.shields.io/badge/Website-snapleaf.rajatmalik.dev-blue?logo=googlechrome&logoColor=white)](https://snapleaf.rajatmalik.dev/) |
+| **atlesgit.rajatmalik.dev** | **AtlasGit** — official site with downloads and documentation for the local-first visual Git workbench, with an interactive Conflict Studio demo and real app screenshots. Static HTML, CSS and vanilla JavaScript. | [![Website](https://img.shields.io/badge/Website-atlesgit.rajatmalik.dev-blue?logo=googlechrome&logoColor=white)](https://atlesgit.rajatmalik.dev/) [![GitHub](https://img.shields.io/badge/GitHub-Repository-blue?logo=github)](https://github.com/malikrajat/atlesgit-web) |
+| **kestrel.rajatmalik.dev** | **Kestrel** — product site for the private, offline file manager for Windows 11 and Linux, showing its seven views, Finder-style flow, power tools and performance figures. | [![Website](https://img.shields.io/badge/Website-kestrel.rajatmalik.dev-blue?logo=googlechrome&logoColor=white)](https://kestrel.rajatmalik.dev/) [![GitHub](https://img.shields.io/badge/GitHub-Repository-blue?logo=github)](https://github.com/malikrajat/kestrel-web) |
 
 ---
+
+
+
+
 
 ### All Packages
 
@@ -1287,6 +1319,7 @@ Author of 15+ open-source libraries and 100+ technical articles, driving innovat
   <a href="https://github.com/malikrajat/readLoude/stargazers">Star on GitHub</a> •
   <a href="https://github.com/malikrajat/readLoude">View the Source</a> •
   <a href="https://github.com/malikrajat/readLoude/issues">Report Issue</a> •
+  <a href="https://github.com/sponsors/malikrajat">❤ Sponsor</a> •
   <a href="./docs/README.md">Read the Docs</a>
 </p>
 

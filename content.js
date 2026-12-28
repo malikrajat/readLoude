@@ -50,6 +50,15 @@ if (window.readAloudExtensionLoaded?.isAlive?.() !== true) {
   const PROGRESS_SAVE_MS = 3000; // how often the reading position is saved
   const PROGRESS_UI_MS = 250; // how often the mini player is redrawn
   const ARTICLE_MIN_SCORE = 200;
+  const READ_HIGHLIGHT_NAME = 'read-aloud-read'; // default CSS Custom Highlight name
+  const READ_HIGHLIGHT_FALLBACK = core?.READ_HIGHLIGHT_FALLBACK || 'read-aloud-read-underline';
+  const READ_HIGHLIGHT_NAMES = core?.READ_HIGHLIGHT_NAMES || [
+    READ_HIGHLIGHT_NAME,
+    'read-aloud-read-light',
+    'read-aloud-read-deep',
+    'read-aloud-read-bright',
+    READ_HIGHLIGHT_FALLBACK
+  ];
 
   // Elements that start a new line when the text is spoken.
   const BLOCK_TAGS = new Set([
@@ -131,6 +140,11 @@ if (window.readAloudExtensionLoaded?.isAlive?.() !== true) {
   let toastTimeout = null;
 
   let floatingHighlight = null;
+  let readHighlights = new Map(); // highlight name -> CSS Highlight for already-read text
+  let readHighlightRanges = new Map(); // entry index -> { node, range, endOffset, name }
+  let readHighlightEntries = null; // the rangeEntries the read highlight was built from
+  let readHighlightEnd = 0; // mapped offset in the reading that is tinted so far
+  let readHighlightActive = false; // true while already-read text is tinted
   // <audio> element playing one part of an online voice (null for browser voices)
   let remoteAudio = null;
 
@@ -911,6 +925,7 @@ if (window.readAloudExtensionLoaded?.isAlive?.() !== true) {
         );
         currentOffset = first;
         highlightWordAtIndex(first, Math.max(1, last + 1 - first));
+        updateReadHighlight(first);
         reportProgress();
       }
     };
@@ -987,6 +1002,8 @@ if (window.readAloudExtensionLoaded?.isAlive?.() !== true) {
     lastMatchOffset = -1;
     lastScrollTarget = null;
     lastScrollContainer = null;
+    // Skipping or resuming moves the boundary between read and unread text.
+    updateReadHighlight(fromOffset);
 
     // The page language decides the voice and the language of the utterance.
     const pageLang = pageLanguage();
@@ -1542,6 +1559,287 @@ if (window.readAloudExtensionLoaded?.isAlive?.() !== true) {
     };
   }
 
+  // Already-read highlighting -------------------------------------------------
+
+  let readHighlightNameCache = new WeakMap();
+
+  /** Removes every tint variant from text that has already been read. */
+  function clearReadHighlight() {
+    try {
+      if (typeof CSS !== 'undefined' && CSS.highlights) {
+        for (const name of READ_HIGHLIGHT_NAMES) CSS.highlights.delete(name);
+      }
+    } catch (_e) {
+      /* the highlight registry is not available on this page */
+    }
+    readHighlightNameCache = new WeakMap();
+    readHighlights = new Map();
+    readHighlightRanges = new Map();
+    readHighlightEntries = null;
+    readHighlightEnd = 0;
+    readHighlightActive = false;
+  }
+
+  /** The parent element for style lookup, including inside open shadow roots. */
+  function styleParentElement(element) {
+    if (!element) return null;
+    if (element.parentElement) return element.parentElement;
+    const parent = element.parentNode;
+    if (parent?.tagName) return parent;
+    return parent?.host || null;
+  }
+
+  /** Every rgb/rgba colour in a computed background-image gradient. */
+  function gradientColors(backgroundImage) {
+    const colors = [];
+    if (!backgroundImage || backgroundImage === 'none') return colors;
+    for (const match of String(backgroundImage).matchAll(/rgba?\([^)]*\)/gi)) {
+      const color = core.parseColor(match[0]);
+      if (color) colors.push(color);
+    }
+    return colors;
+  }
+
+  /**
+   * The possible backgrounds behind a text node as opaque colours. Each
+   * ancestor's background-color and gradient colour stops are stacked, so a
+   * gradient produces one sample per stop. When an image URL is present the
+   * pixels cannot be known, and `uncertain` asks for the underlined fallback.
+   */
+  function backgroundSamples(element, textColor) {
+    const layers = [];
+    let steps = 0;
+    for (let probe = element; probe && steps++ < 200; probe = styleParentElement(probe)) {
+      const style = safeComputedStyle(probe);
+      if (!style) continue;
+      const bg = core.parseColor(style.backgroundColor);
+      const image = String(style.backgroundImage || '');
+      const hasImage = image !== '' && image !== 'none';
+      const stops = gradientColors(image);
+      const hasUrl = /url\s*\(/i.test(image);
+      const unknown = hasImage && (hasUrl || stops.length === 0);
+      if ((bg && bg.a > 0) || stops.length > 0 || unknown) {
+        layers.push({ bg: bg, stops: stops, unknown: unknown });
+      }
+      // An opaque layer closer to the text hides everything behind it.
+      const opaqueBackground = bg && bg.a >= 1;
+      const opaqueGradient = stops.length > 0 && stops.every((stop) => stop.a >= 1);
+      if (!unknown && (opaqueBackground || opaqueGradient)) break;
+    }
+
+    const black = { r: 0, g: 0, b: 0, a: 1 };
+    const white = { r: 255, g: 255, b: 255, a: 1 };
+    const textIsLight = core.contrastRatio(textColor, black) > core.contrastRatio(textColor, white);
+    const hasUnknownImage = layers.some((layer) => layer.unknown);
+    let samples = [hasUnknownImage && textIsLight ? { r: 17, g: 24, b: 39, a: 1 } : white];
+
+    for (let index = layers.length - 1; index >= 0; index--) {
+      const layer = layers[index];
+      if (layer.bg && layer.bg.a > 0) {
+        samples = samples.map((sample) => core.compositeOver(layer.bg, sample));
+        if (layer.bg.a >= 1) samples = [samples[0]];
+      }
+      if (layer.stops.length > 0) {
+        const next = [];
+        const seen = new Set();
+        for (const sample of samples) {
+          for (const stop of layer.stops) {
+            const color = core.compositeOver(stop, sample);
+            const key =
+              Math.round(color.r) +
+              ',' +
+              Math.round(color.g) +
+              ',' +
+              Math.round(color.b) +
+              ',' +
+              Math.round(color.a * 100);
+            if (seen.has(key)) continue;
+            seen.add(key);
+            next.push(color);
+            if (next.length >= 12) break;
+          }
+          if (next.length >= 12) break;
+        }
+        samples = next;
+      }
+    }
+    return { samples: samples, uncertain: hasUnknownImage };
+  }
+
+  /**
+   * Picks the highlight variant that stays visible against this text node's
+   * background (including gradients) without making the text harder to read.
+   * Results are cached per element so a long reading does this once per block.
+   */
+  function readHighlightNameForNode(node) {
+    if (!node || typeof getComputedStyle !== 'function') return READ_HIGHLIGHT_NAME;
+    const element =
+      node.nodeType === 1
+        ? node
+        : node.parentElement || (node.parentNode?.tagName ? node.parentNode : null);
+    if (!element) return READ_HIGHLIGHT_NAME;
+    const cached = readHighlightNameCache.get(element);
+    if (cached) return cached;
+
+    let name = READ_HIGHLIGHT_FALLBACK;
+    try {
+      const style = safeComputedStyle(element);
+      const text = core.parseColor(style?.color) || { r: 15, g: 23, b: 42, a: 1 };
+      const background = backgroundSamples(element, text);
+      if (!background.uncertain && typeof core.pickReadHighlight === 'function') {
+        const picked = core.pickReadHighlight(text, background.samples);
+        if (picked) name = picked.name;
+      }
+    } catch (e) {
+      log('Could not choose the already-read highlight colour:', e);
+    }
+    readHighlightNameCache.set(element, name);
+    return name;
+  }
+
+  /**
+   * Adds or extends one range of text that has already been read. Ranges are
+   * kept per text node in `ranges`, so a long article does not create a new
+   * range for every word, and only the end of a growing range moves. Each node
+   * goes into the variant chosen for its own background.
+   */
+  function addReadHighlightRange(highlights, ranges, index, entry, mappedFrom, mappedTo) {
+    const node = entry.node;
+    if (!node?.isConnected) return;
+
+    const from = Math.max(mappedFrom, entry.start);
+    const to = Math.min(mappedTo, entry.end);
+    if (to <= from) return;
+
+    const startOffset = entry.dataStart + (from - entry.start);
+    const endOffset = entry.dataStart + (to - entry.start);
+    if (endOffset <= startOffset) return;
+
+    const existing = ranges.get(index);
+    if (existing && existing.node === node) {
+      if (endOffset > existing.endOffset) {
+        existing.range.setEnd(node, endOffset);
+        existing.endOffset = endOffset;
+      }
+      return;
+    }
+
+    const name = readHighlightNameForNode(node);
+    let highlight = highlights.get(name);
+    if (!highlight) {
+      highlight = new Highlight();
+      highlights.set(name, highlight);
+    }
+    CSS.highlights.set(name, highlight);
+
+    const range = document.createRange();
+    range.setStart(node, startOffset);
+    range.setEnd(node, endOffset);
+    highlight.add(range);
+    ranges.set(index, { node: node, range: range, endOffset: endOffset, name: name });
+  }
+
+  /**
+   * Tints the text between the start of the reading and `offset` (an offset in
+   * originalText), so what has been read looks different from the word being
+   * spoken. Uses the CSS Custom Highlight API, which paints only text nodes:
+   * paragraphs, inline markup and code blocks are covered, while images, video
+   * and other non-text media are left untouched and the page DOM never changes.
+   * The tint variant is chosen from the background behind each text node
+   * (including gradient stops) so it stays visible on light, dark and coloured
+   * pages; if no tint is safe, an underlined variant is used. When the reading
+   * skips backwards, or the page's offset map is rebuilt, the tint is rebuilt
+   * from the start.
+   */
+  function updateReadHighlight(offset) {
+    if (!highlightEnabled || currentSettings.highlight === 'off') {
+      if (readHighlightActive) clearReadHighlight();
+      return;
+    }
+
+    try {
+      if (typeof CSS === 'undefined' || !CSS.highlights || typeof Highlight !== 'function') {
+        return;
+      }
+      if (rangeEntries.length === 0) {
+        if (readHighlightActive) clearReadHighlight();
+        return;
+      }
+
+      const lastEntry = rangeEntries[rangeEntries.length - 1];
+      const total = lastEntry.end;
+      const mappedStart = core.clamp(rangeAdjust, 0, total, 0);
+      const mappedEnd = core.clamp(Number(offset) + rangeAdjust, 0, total, mappedStart);
+      if (mappedEnd <= mappedStart) {
+        if (readHighlightActive) clearReadHighlight();
+        return;
+      }
+
+      const registry = CSS.highlights;
+      const rebuild =
+        !readHighlightActive ||
+        readHighlights.size === 0 ||
+        readHighlightEntries !== rangeEntries ||
+        mappedEnd < readHighlightEnd;
+
+      if (rebuild) {
+        try {
+          for (const name of READ_HIGHLIGHT_NAMES) registry.delete(name);
+        } catch (_e) {
+          /* ignore a registry that cannot be changed */
+        }
+        const highlights = new Map();
+        const ranges = new Map();
+        for (let index = 0; index < rangeEntries.length; index++) {
+          const entry = rangeEntries[index];
+          if (entry.separator) continue;
+          if (entry.end <= mappedStart) continue;
+          if (entry.start >= mappedEnd) break;
+          addReadHighlightRange(highlights, ranges, index, entry, mappedStart, mappedEnd);
+        }
+        if (ranges.size === 0) {
+          clearReadHighlight();
+          return;
+        }
+        readHighlights = highlights;
+        readHighlightRanges = ranges;
+        readHighlightEntries = rangeEntries;
+        readHighlightEnd = mappedEnd;
+        readHighlightActive = true;
+        return;
+      }
+
+      if (mappedEnd === readHighlightEnd) return;
+
+      // Extend only over the newly read part, reusing the range of the text
+      // node that is already tinted.
+      const start = core.findTextPosition(rangeEntries, readHighlightEnd);
+      if (!start) {
+        readHighlightEnd = mappedEnd;
+        return;
+      }
+      for (let index = start.index; index < rangeEntries.length; index++) {
+        const entry = rangeEntries[index];
+        if (entry.start >= mappedEnd) break;
+        if (entry.separator) continue;
+        addReadHighlightRange(
+          readHighlights,
+          readHighlightRanges,
+          index,
+          entry,
+          readHighlightEnd,
+          mappedEnd
+        );
+      }
+      readHighlightEnd = mappedEnd;
+      // Re-register in case the page cleared the registry while reading.
+      for (const [name, highlight] of readHighlights) registry.set(name, highlight);
+    } catch (e) {
+      // Highlighting is cosmetic: it must never break playback.
+      log('Could not highlight the text already read:', e);
+    }
+  }
+
   function prefersReducedMotion() {
     try {
       return window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true;
@@ -1955,6 +2253,7 @@ if (window.readAloudExtensionLoaded?.isAlive?.() !== true) {
       /* already removed */
     }
     floatingHighlight = null;
+    clearReadHighlight();
 
     try {
       // Markers can outlive a reading if the page changed under it.

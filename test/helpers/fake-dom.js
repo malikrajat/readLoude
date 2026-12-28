@@ -78,7 +78,14 @@ function createElement(tag) {
     disabled: false,
     hidden: false,
     isConnected: false,
-    style: {},
+    style: {
+      removeProperty(name) {
+        delete this[name];
+      },
+      setProperty(name, value) {
+        this[name] = value;
+      }
+    },
     attributes: {},
     children: [],
     parentNode: null,
@@ -245,7 +252,6 @@ function createDocument() {
         setStart(node, offset) {
           this.startNode = node;
           this.startOffset = offset;
-          document._lastRange = this;
         },
         setEnd(node, offset) {
           this.endNode = node;
@@ -262,6 +268,7 @@ function createDocument() {
           return this;
         },
         getBoundingClientRect() {
+          document._lastRange = this;
           return (
             document._rect ||
             this._rect || {
