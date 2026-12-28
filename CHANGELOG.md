@@ -8,6 +8,10 @@ the project uses [semantic versioning](https://semver.org/).
 
 ### Added
 
+- GitHub Sponsors support: the README now carries Sponsor badges and links,
+  `.github/FUNDING.yml` enables the native repository Sponsor button, and the
+  extension's popup, settings page and reader each include a
+  "Sponsor on GitHub" button that opens GitHub Sponsors in a new tab.
 - Text that has already been read now stays tinted while the current word keeps
   its indigo highlight box. The tint adapts to each text block's background —
   including gradient colour stops — choosing a visible shade that preserves

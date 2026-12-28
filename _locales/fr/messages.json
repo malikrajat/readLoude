@@ -433,5 +433,17 @@
   },
   "online_off_done": {
     "message": "La voix en ligne est désactivée et le serveur oublié."
+  },
+  "sponsor_github": {
+    "message": "Soutenir sur GitHub"
+  },
+  "sponsor_title": {
+    "message": "Ouvrir GitHub Sponsors dans un nouvel onglet"
+  },
+  "options_support": {
+    "message": "Soutenir ce projet"
+  },
+  "options_support_note": {
+    "message": "Read Aloud with Highlight est gratuit et open source. S'il vous aide, vous pouvez soutenir son développement sur GitHub Sponsors."
   }
 }

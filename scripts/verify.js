@@ -95,7 +95,8 @@ const CONTRAST_PAIRS = [
   ['status-paused-text', 'status-paused-bg', 4.5],
   ['status-stopped-text', 'status-stopped-bg', 4.5],
   ['hint-text', 'hint-bg', 4.5],
-  ['warning-text', 'warning-bg', 4.5]
+  ['warning-text', 'warning-bg', 4.5],
+  ['on-sponsor', 'sponsor', 4.5]
 ];
 
 function collectJsFiles(manifest) {
