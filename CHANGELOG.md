@@ -6,21 +6,6 @@ the project uses [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Added
-
-- GitHub Sponsors support: the README now carries Sponsor badges and links,
-  `.github/FUNDING.yml` enables the native repository Sponsor button, and the
-  extension's popup, settings page and reader each include a
-  "Sponsor on GitHub" button that opens GitHub Sponsors in a new tab.
-- Text that has already been read now stays tinted while the current word keeps
-  its indigo highlight box. The tint adapts to each text block's background —
-  including gradient colour stops — choosing a visible shade that preserves
-  WCAG AA text contrast, with an underlined fallback when no colour tint is
-  safe. It uses the CSS Custom Highlight API, so it covers paragraphs, inline
-  markup, captions and code blocks without changing the page DOM; images,
-  video and other non-text media are left untouched. It respects the "No
-  highlight" style and is cleared on stop, finish, error and when a new
-  reading starts.
 
 ## [1.0.0] - 2026-09-22
 
@@ -63,6 +48,19 @@ First public release.
   the file that satisfies it, with the date it was checked.
 - `CONTRIBUTING.md`, `SECURITY.md`, `docs/README.md`, `.editorconfig` and a
   GitHub Actions workflow that runs the checks, the tests and the build.
+- GitHub Sponsors support: the README now carries Sponsor badges and links,
+  `.github/FUNDING.yml` enables the native repository Sponsor button, and the
+  extension's popup, settings page and reader each include a
+  "Sponsor on GitHub" button that opens GitHub Sponsors in a new tab.
+- Text that has already been read now stays tinted while the current word keeps
+  its indigo highlight box. The tint adapts to each text block's background —
+  including gradient colour stops — choosing a visible shade that preserves
+  WCAG AA text contrast, with an underlined fallback when no colour tint is
+  safe. It uses the CSS Custom Highlight API, so it covers paragraphs, inline
+  markup, captions and code blocks without changing the page DOM; images,
+  video and other non-text media are left untouched. It respects the "No
+  highlight" style and is cleared on stop, finish, error and when a new
+  reading starts.
 
 ### Changed
 
